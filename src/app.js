@@ -107,6 +107,19 @@ const previewPlayer = new PreviewPlayer({
   },
 });
 
+function pauseForBackground() {
+  playbackRequest += 1;
+  previewPlayer.pauseWatch();
+  audioEngine.stopAll();
+  activeStageApi?.clearAll();
+  if (state.mode === 'learn') activeStageApi?.setGuide(state.playerState?.expectedId || null);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseForBackground();
+});
+window.addEventListener('pagehide', pauseForBackground);
+
 function showHit(id) {
   activeStageApi?.pulse(id);
   const attribute = { drum: 'part', piano: 'note', kalimba: 'tine' }[state.instrument];
