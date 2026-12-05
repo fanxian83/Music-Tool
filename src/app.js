@@ -179,22 +179,25 @@ function renderStatusStrip() {
 
   statusStripEl.innerHTML = `
     <div class="stage-status-left">
-      ${p && state.mode !== 'free' ? `<select class="example-select" aria-label="选择示范曲目">
+      ${p && state.mode !== 'free' ? `<details class="example-picker">
+        <summary aria-label="选择示范曲目">${EXAMPLE_SEQUENCES[state.instrument][p.exampleIndex].title}</summary>
+        <div class="example-options" aria-label="示范曲目列表">
         ${EXAMPLE_SEQUENCES[state.instrument].map((example, index) =>
-          `<option value="${index}" ${index === p.exampleIndex ? 'selected' : ''}>${example.title}</option>`
+          `<button type="button" class="example-option ${index === p.exampleIndex ? 'is-active' : ''}" data-example-index="${index}" aria-pressed="${index === p.exampleIndex}">${example.title}</button>`
         ).join('')}
-      </select>` : ''}
+        </div>
+      </details>` : ''}
       <span class="status-note">${noteText}</span>
     </div>
     <div class="stage-status-actions">${actionsHtml}</div>
   `;
 
-  statusStripEl.querySelector('.example-select')?.addEventListener('change', (event) => {
+  statusStripEl.querySelectorAll('[data-example-index]').forEach((button) => button.addEventListener('click', () => {
     playbackRequest += 1;
     audioEngine.stopAll();
-    previewPlayer.selectExample(Number(event.target.value));
+    previewPlayer.selectExample(Number(button.dataset.exampleIndex));
     if (state.mode === 'learn') setMenuOpen(false);
-  });
+  }));
 
   async function startWatch(replay) {
     const request = ++playbackRequest;
