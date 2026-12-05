@@ -1,4 +1,4 @@
-const CACHE = 'music-tool-v9';
+const CACHE = 'music-tool-v10';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './src/app.js', './src/audio/audioEngine.js', './src/config/instruments.js',
@@ -22,6 +22,12 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys().then((keys) => Promise.all(
     keys.filter((key) => key.startsWith('music-tool-') && key !== CACHE).map((key) => caches.delete(key))
   )).then(() => self.clients.claim()));
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'GET_VERSION' && event.ports[0]) {
+    event.ports[0].postMessage({ version: CACHE.slice('music-tool-v'.length) });
+  }
 });
 
 self.addEventListener('fetch', (event) => {

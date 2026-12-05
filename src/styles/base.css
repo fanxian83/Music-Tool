@@ -890,4 +890,7 @@ body[data-mode='free'] .top-nav .stage-status-strip { display: none; }
 .parent-lock-copy { display: flex; flex-direction: column; gap: 2px; }
 .parent-lock-copy strong { font-size: 14px; }
 .parent-lock-copy small { color: var(--text-secondary); font-size: 11px; }
-.app-version { margin-top: 12px; color: var(--text-secondary); text-align: right; font-size: 12px; }
+.app-update { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; color: var(--text-secondary); font-size: 12px; }
+.app-update-btn { min-height: 44px; padding: 0 12px; border: 1px solid var(--pill-border); border-radius: 12px; background: var(--pill-bg); color: var(--text-primary); font-size: 14px; font-weight: 700; }
+.app-update-btn:disabled { opacity: .6; }
+.app-update-status { flex-basis: 100%; }

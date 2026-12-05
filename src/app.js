@@ -8,7 +8,7 @@ import { mountDrumStage } from './ui/drumIllustration.js';
 import { mountPianoStage } from './ui/pianoStage.js';
 import { mountKalimbaStage } from './ui/kalimbaStage.js';
 import { renderParentModal } from './ui/parentModal.js';
-import { getOfflinePreviewStatus, prepareOffline } from './offline/offlineStatus.js';
+import { checkForUpdates, getOfflinePreviewStatus, prepareOffline } from './offline/offlineStatus.js';
 
 const navRoot = document.getElementById('top-nav');
 const menuToggle = document.getElementById('menu-toggle');
@@ -344,6 +344,23 @@ function renderModal() {
 buildStageLayout();
 
 const navApi = mountNavBar(navRoot, {
+  async onCheckUpdate(button, message) {
+    button.disabled = true;
+    message.textContent = '正在检查…';
+    try {
+      const result = await checkForUpdates();
+      if (result === 'updated') {
+        message.textContent = '更新完成，正在重新打开…';
+        window.location.reload();
+      } else {
+        message.textContent = '已是最新版本';
+      }
+    } catch {
+      message.textContent = '检查失败，请确认网络和代理后重试';
+    } finally {
+      button.disabled = false;
+    }
+  },
   onSelectInstrument(nextInstrument) {
     setMenuOpen(false);
     if (nextInstrument === state.instrument) return;

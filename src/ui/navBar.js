@@ -59,7 +59,7 @@ function renderLockIcon() {
  * - 中间：三种模式切换（自由玩 / 看演奏 / 跟着学）
  * - 右侧：家长锁（长按 1.5 秒开启，防止宝宝误触）
  */
-export function mountNavBar(container, { onSelectInstrument, onSelectMode, onSelectOrientation, onOpenParent, onShortPressLock }) {
+export function mountNavBar(container, { onSelectInstrument, onSelectMode, onSelectOrientation, onOpenParent, onShortPressLock, onCheckUpdate }) {
   let holdFrame = null;
   let holdStart = 0;
   let holdTriggered = false;
@@ -119,7 +119,11 @@ export function mountNavBar(container, { onSelectInstrument, onSelectMode, onSel
         <span class="parent-lock-copy"><strong>家长设置</strong><small>长按进入</small></span>
       </button>
     </div>
-    <div class="app-version">版本 v9</div>
+    <div class="app-update">
+      <span>版本 v10</span>
+      <button type="button" class="app-update-btn">检查更新</button>
+      <span class="app-update-status" aria-live="polite"></span>
+    </div>
   `;
 
   const instButtons = [...container.querySelectorAll('.nav-instrument-btn')];
@@ -127,6 +131,9 @@ export function mountNavBar(container, { onSelectInstrument, onSelectMode, onSel
   const orientationButtons = [...container.querySelectorAll('.orientation-btn')];
   const lockBtn = container.querySelector('.parent-lock-btn');
   const ringCircle = lockBtn.querySelector('circle');
+  const updateButton = container.querySelector('.app-update-btn');
+  const updateStatus = container.querySelector('.app-update-status');
+  updateButton.addEventListener('click', () => onCheckUpdate(updateButton, updateStatus));
 
   instButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
