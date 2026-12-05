@@ -114,8 +114,10 @@ body[data-theme='realistic'] .illustrated-drum-hit[data-part='kick'] { left: 39%
   animation: illustrated-hit .45s ease-out;
 }
 .illustrated-drum-hit.is-guide {
-  box-shadow: inset 0 0 24px #00eaff, 0 0 18px #5cf5ff;
-  animation: guideBeacon 1.15s ease-in-out infinite;
+  background: radial-gradient(circle, #ffffffa6, #00e5ff8c 48%, #a84aff36 76%, transparent);
+  outline: 4px solid #baffff;
+  box-shadow: inset 0 0 30px #00eaff, 0 0 30px #5cf5ff;
+  animation: guideBeacon .65s ease-in-out infinite;
 }
 @keyframes illustrated-hit {
   0% { background: radial-gradient(circle, #b7ffffb0, #4cf5ff80 35%, transparent 70%); }
@@ -430,35 +432,11 @@ body[data-theme='realistic'] .piano-key-black.is-pulsing {
   position: absolute;
   inset: -4px;
   border-radius: inherit;
-  border: 3.5px solid var(--accent-color);
-  box-shadow: 0 0 22px var(--accent-color), inset 0 0 14px var(--accent-glow);
-  animation: keyGuidePulse 1.05s ease-in-out infinite;
+  border: 4px solid #baffff;
+  background: rgba(0, 229, 255, .34);
+  box-shadow: 0 0 28px var(--accent-color), inset 0 0 25px var(--accent-color);
+  animation: keyGuidePulse .65s ease-in-out infinite;
   pointer-events: none;
-}
-
-.piano-key-white.is-guide::before,
-.piano-key-black.is-guide::before {
-  content: '按这里';
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 800;
-  white-space: nowrap;
-  background: var(--accent-color);
-  color: #0e1328;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
-  z-index: 4;
-  pointer-events: none;
-}
-
-.piano-key-black.is-guide::before {
-  top: 6px;
-  font-size: 9px;
-  padding: 2px 5px;
 }
 
 @keyframes keyGuidePulse {
@@ -734,10 +712,11 @@ body[data-theme='realistic'] .kalimba-tine-slot.is-pulsing .kalimba-tine-bar {
 
 /* 跟着学：只突出下一片琴片 */
 .kalimba-tine-slot.is-guide .kalimba-tine-bar {
-  outline: 3.5px solid var(--accent-color);
+  outline: 4px solid #baffff;
   outline-offset: 2px;
-  box-shadow: 0 0 24px var(--accent-color);
-  animation: keyGuidePulse 1.05s ease-in-out infinite;
+  background: linear-gradient(180deg, #fff 0%, #8dffff 45%, #00d9ff 100%);
+  box-shadow: 0 0 30px var(--accent-color);
+  animation: keyGuidePulse .65s ease-in-out infinite;
 }
 
 .kalimba-tine-slot.is-guide .kalimba-touch-cue {
@@ -745,6 +724,17 @@ body[data-theme='realistic'] .kalimba-tine-slot.is-pulsing .kalimba-tine-bar {
   width: 10px;
   height: 10px;
   box-shadow: 0 0 12px var(--accent-color);
+}
+
+body[data-mode='watch'] .piano-key-white.is-pulsing,
+body[data-mode='watch'] .piano-key-black.is-pulsing,
+body[data-mode='watch'] .kalimba-tine-slot.is-pulsing .kalimba-tine-bar {
+  filter: brightness(1.45);
+  box-shadow: 0 0 0 4px #aaffff, 0 0 30px #00e5ff, 0 0 50px #ff5eea;
+}
+body[data-mode='watch'] .illustrated-drum-hit.is-pulsing {
+  outline: 4px solid #baffff;
+  box-shadow: 0 0 30px #00e5ff, inset 0 0 30px #aaffff;
 }
 
 @media (max-width: 880px) and (orientation: portrait) {
@@ -786,14 +776,14 @@ body[data-theme='realistic'] .kalimba-tine-slot.is-pulsing .kalimba-tine-bar {
   .kalimba-tines-row { gap: 1px; }
   .kalimba-tine-jianpu { font-size: 10px; }
 }
-@media (max-width: 600px) and (orientation: portrait) {
-  body[data-instrument='kalimba'] .instrument-canvas-wrap {
-    container-type: size;
-  }
-  .kalimba-stage {
-    flex: none;
-    width: 100cqh;
-    height: 100cqw;
-    transform: rotate(90deg);
-  }
+body[data-orientation='landscape'] .piano-rows {
+  flex-direction: row;
+  gap: 0;
+}
+body[data-orientation='landscape'] .piano-octave[data-octave='4'],
+body[data-orientation='landscape'] .piano-octave[data-octave='5'] { order: initial; }
+body[data-orientation='landscape'] .piano-octave-tag { display: none; }
+body[data-orientation='portrait'] .piano-rows {
+  flex-direction: column;
+  gap: 14px;
 }

@@ -4,13 +4,10 @@ const samples = {
     ['piano-C4.mp3', 60], ['piano-F4.mp3', 65], ['piano-A4.mp3', 69],
     ['piano-C5.mp3', 72], ['piano-F5.mp3', 77], ['piano-A5.mp3', 81],
   ],
-  kalimba: [
-    ['kalimba-d4.mp3', 62], ['kalimba-as4.mp3', 70],
-    ['kalimba-e5.mp3', 76], ['kalimba-cs6.mp3', 85],
-  ],
+  kalimba: [],
   drum: [
-    ['kick.mp3', 'kick'], ['snare.mp3', 'snare'], ['hihat.mp3', 'hihat'],
-    ['crash.mp3', 'crash'], ['tom.mp3', 'tom1'], ['tom.mp3', 'tom2'],
+    ['ref-kick.mp3', 'kick'], ['ref-snare.mp3', 'snare'], ['ref-hihat.mp3', 'hihat'],
+    ['ref-crash.mp3', 'crash'], ['ref-tom1.mp3', 'tom1'], ['ref-tom2.mp3', 'tom2'],
   ],
 };
 
@@ -28,6 +25,9 @@ export class AudioEngine {
     this.sources = new Set();
     this.epoch = 0;
     this.volume = 0.8;
+    this.kalimbaOutput = null;
+    this.kalimbaReverb = null;
+    this.pluckNoise = null;
   }
 
   getStatusText() {
@@ -73,6 +73,12 @@ export class AudioEngine {
     const list = samples[instrument];
     const pitch = instrument === 'drum' ? null : midi(target);
     if (!list || (instrument !== 'drum' && pitch === null)) return;
+    if (instrument === 'kalimba') {
+      const epoch = this.epoch;
+      await this.unlock();
+      if (epoch === this.epoch) this.playKalimba(pitch);
+      return;
+    }
     const sample = instrument === 'drum'
       ? list.find(([, name]) => name === target)
       : list.reduce((best, item) => Math.abs(item[1] - pitch) < Math.abs(best[1] - pitch) ? item : best);
@@ -84,9 +90,7 @@ export class AudioEngine {
     const source = this.context.createBufferSource();
     const gain = this.context.createGain();
     source.buffer = buffer;
-    source.playbackRate.value = instrument === 'drum'
-      ? (target === 'tom2' ? 0.78 : 1)
-      : 2 ** ((pitch - sample[1]) / 12);
+    source.playbackRate.value = instrument === 'drum' ? 1 : 2 ** ((pitch - sample[1]) / 12);
     gain.gain.value = this.volume * (instrument === 'drum' ? 0.55 : 0.7);
     source.connect(gain).connect(this.context.destination);
     this.sources.add(source);
@@ -98,9 +102,82 @@ export class AudioEngine {
     source.start();
   }
 
+  playKalimba(pitch) {
+    const context = this.context;
+    const now = context.currentTime;
+    const frequency = 440 * 2 ** ((pitch - 69) / 12);
+    const partials = [[1, 0.42, 2.4], [4.02, 0.12, 0.9], [9.6, 0.035, 0.3]];
+
+    if (!this.kalimbaOutput) {
+      const output = context.createGain();
+      const convolver = context.createConvolver();
+      const wet = context.createGain();
+      const length = Math.floor(context.sampleRate * 1.6);
+      const impulse = context.createBuffer(2, length, context.sampleRate);
+      for (let channel = 0; channel < 2; channel += 1) {
+        const data = impulse.getChannelData(channel);
+        for (let index = 0; index < length; index += 1) {
+          data[index] = (Math.random() * 2 - 1) * (1 - index / length) ** 2.2;
+        }
+      }
+      convolver.buffer = impulse;
+      wet.gain.value = 0.2;
+      output.connect(context.destination);
+      output.connect(convolver).connect(wet).connect(context.destination);
+      this.kalimbaOutput = output;
+      this.kalimbaReverb = { convolver, wet };
+
+      const noiseLength = Math.floor(context.sampleRate * 0.02);
+      this.pluckNoise = context.createBuffer(1, noiseLength, context.sampleRate);
+      const noise = this.pluckNoise.getChannelData(0);
+      for (let index = 0; index < noiseLength; index += 1) {
+        noise[index] = (Math.random() * 2 - 1) * (1 - index / noiseLength);
+      }
+    }
+
+    for (const [ratio, level, duration] of partials) {
+      const oscillator = context.createOscillator();
+      const envelope = context.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.value = frequency * ratio;
+      envelope.gain.setValueAtTime(0.0001, now);
+      envelope.gain.linearRampToValueAtTime(level * this.volume, now + 0.004);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      oscillator.connect(envelope).connect(this.kalimbaOutput);
+      this.sources.add(oscillator);
+      oscillator.onended = () => {
+        this.sources.delete(oscillator);
+        oscillator.disconnect();
+        envelope.disconnect();
+      };
+      oscillator.start(now);
+      oscillator.stop(now + duration + 0.05);
+    }
+    const transient = context.createBufferSource();
+    const envelope = context.createGain();
+    transient.buffer = this.pluckNoise;
+    envelope.gain.setValueAtTime(0.09 * this.volume, now);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
+    transient.connect(envelope).connect(this.kalimbaOutput);
+    this.sources.add(transient);
+    transient.onended = () => {
+      this.sources.delete(transient);
+      transient.disconnect();
+      envelope.disconnect();
+    };
+    transient.start(now);
+  }
+
   stopAll() {
     this.epoch += 1;
     for (const source of this.sources) source.stop();
     this.sources.clear();
+    if (this.kalimbaOutput) {
+      this.kalimbaOutput.disconnect();
+      this.kalimbaReverb.convolver.disconnect();
+      this.kalimbaReverb.wet.disconnect();
+      this.kalimbaOutput = null;
+      this.kalimbaReverb = null;
+    }
   }
 }

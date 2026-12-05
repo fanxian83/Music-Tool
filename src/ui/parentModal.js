@@ -64,6 +64,13 @@ export function renderParentModal(root, { isOpen, theme, audioStatus, onSelectTh
         </section>
 
         <section class="parent-section">
+          <h3 class="parent-section-title">iPad 防止误退出</h3>
+          <div class="roadmap-box">
+            <p>在 iPad「设置 → 辅助功能 → 引导式访问」开启并设置密码。回到本网页，连按三次顶部按钮（有主屏幕按钮的设备连按主屏幕按钮），选择「引导式访问」并开始。结束时再次连按三次，用密码或已启用的面容 ID / 触控 ID 退出。</p>
+          </div>
+        </section>
+
+        <section class="parent-section">
           <h3 class="parent-section-title">
             尚未接入的功能状态说明
             <span class="roadmap-tag">按交接批次逐步接入</span>

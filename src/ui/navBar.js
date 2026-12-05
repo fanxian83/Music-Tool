@@ -59,7 +59,7 @@ function renderLockIcon() {
  * - 中间：三种模式切换（自由玩 / 看演奏 / 跟着学）
  * - 右侧：家长锁（长按 1.5 秒开启，防止宝宝误触）
  */
-export function mountNavBar(container, { onSelectInstrument, onSelectMode, onOpenParent, onShortPressLock }) {
+export function mountNavBar(container, { onSelectInstrument, onSelectMode, onSelectOrientation, onOpenParent, onShortPressLock }) {
   let holdFrame = null;
   let holdStart = 0;
   let holdTriggered = false;
@@ -109,10 +109,15 @@ export function mountNavBar(container, { onSelectInstrument, onSelectMode, onOpe
         ${renderLockIcon()}
       </button>
     </div>
+    <div class="nav-orientation" aria-label="选择画面方向">
+      <button type="button" class="orientation-btn" data-orientation-choice="landscape">横屏</button>
+      <button type="button" class="orientation-btn" data-orientation-choice="portrait">竖屏</button>
+    </div>
   `;
 
   const instButtons = [...container.querySelectorAll('.nav-instrument-btn')];
   const modeButtons = [...container.querySelectorAll('.nav-mode-btn')];
+  const orientationButtons = [...container.querySelectorAll('.orientation-btn')];
   const lockBtn = container.querySelector('.parent-lock-btn');
   const ringCircle = lockBtn.querySelector('circle');
 
@@ -126,6 +131,9 @@ export function mountNavBar(container, { onSelectInstrument, onSelectMode, onOpe
     btn.addEventListener('click', () => {
       onSelectMode(btn.dataset.mode);
     });
+  });
+  orientationButtons.forEach((btn) => {
+    btn.addEventListener('click', () => onSelectOrientation(btn.dataset.orientationChoice));
   });
 
   function cancelHold(showHint = false) {
@@ -186,7 +194,7 @@ export function mountNavBar(container, { onSelectInstrument, onSelectMode, onOpe
   });
 
   return {
-    update({ instrument, mode }) {
+    update({ instrument, mode, orientation }) {
       instButtons.forEach((btn) => {
         const active = btn.dataset.instrument === instrument;
         btn.classList.toggle('is-active', active);
@@ -196,6 +204,11 @@ export function mountNavBar(container, { onSelectInstrument, onSelectMode, onOpe
         const active = btn.dataset.mode === mode;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-selected', String(active));
+      });
+      orientationButtons.forEach((btn) => {
+        const active = btn.dataset.orientationChoice === orientation;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
       });
     },
   };

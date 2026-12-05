@@ -23,6 +23,7 @@ const state = {
   theme: loadThemePreference(),
   parentOpen: false,
   playerState: null,
+  orientation: loadOrientation(),
 };
 
 let activeStageApi = null;
@@ -31,6 +32,24 @@ let instrumentContainerEl = null;
 let lastToastAt = 0;
 let colorIndex = 0;
 let playbackRequest = 0;
+
+function loadOrientation() {
+  try {
+    return localStorage.getItem('kids-music-tool:orientation') === 'portrait' ? 'portrait' : 'landscape';
+  } catch {
+    return 'landscape';
+  }
+}
+
+function applyOrientation() {
+  const physicalLandscape = window.innerWidth > window.innerHeight;
+  const desiredLandscape = state.orientation === 'landscape';
+  document.body.dataset.orientation = state.orientation;
+  document.body.dataset.rotation = physicalLandscape === desiredLandscape
+    ? 'none' : desiredLandscape ? 'clockwise' : 'counterclockwise';
+}
+
+window.addEventListener('resize', applyOrientation);
 
 function playSound(id) {
   audioEngine.trigger(state.instrument, id).catch(() => showToast('音色加载失败，请检查网络后重试'));
@@ -89,8 +108,15 @@ function showHit(id) {
   const effect = document.createElement('div');
   effect.className = `hit-effect hit-effect--${state.instrument}`;
   effect.setAttribute('aria-hidden', 'true');
-  effect.style.left = `${targetRect.left + targetRect.width / 2 - stageRect.left}px`;
-  effect.style.top = `${targetRect.top + targetRect.height / 2 - stageRect.top}px`;
+  const centerX = targetRect.left + targetRect.width / 2;
+  const centerY = targetRect.top + targetRect.height / 2;
+  const rotation = document.body.dataset.rotation;
+  const left = rotation === 'clockwise' ? centerY - stageRect.top
+    : rotation === 'counterclockwise' ? stageRect.bottom - centerY : centerX - stageRect.left;
+  const top = rotation === 'clockwise' ? stageRect.right - centerX
+    : rotation === 'counterclockwise' ? centerX - stageRect.left : centerY - stageRect.top;
+  effect.style.left = `${left}px`;
+  effect.style.top = `${top}px`;
   colorIndex = (colorIndex + 1) % 4;
   effect.innerHTML = `
     <span class="hit-effect__flash"></span>
@@ -302,6 +328,17 @@ const navApi = mountNavBar(navRoot, {
     activeStageApi?.clearAll?.();
     previewPlayer.setContext({ instrument: state.instrument, mode: state.mode });
   },
+  onSelectOrientation(nextOrientation) {
+    state.orientation = nextOrientation;
+    try {
+      localStorage.setItem('kids-music-tool:orientation', nextOrientation);
+    } catch {
+      // 受限存储时仍在当前页面保留选择。
+    }
+    applyOrientation();
+    navApi.update(state);
+    setMenuOpen(false);
+  },
   onOpenParent() {
     playbackRequest += 1;
     setMenuOpen(false);
@@ -321,6 +358,7 @@ statusStripEl.setAttribute('aria-label', '演奏进度与控制');
 navRoot.appendChild(statusStripEl);
 
 syncBodyAttributes();
+applyOrientation();
 navApi.update(state);
 mountCurrentInstrument();
 previewPlayer.setContext({ instrument: state.instrument, mode: state.mode });

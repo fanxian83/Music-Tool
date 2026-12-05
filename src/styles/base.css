@@ -724,6 +724,22 @@ body[data-mode='free'] .stage-status-strip { display: none; }
 .top-nav .nav-instruments { grid-column: 1; grid-row: 1; gap: 4px; }
 .top-nav .nav-parent-wrap { grid-column: 2; grid-row: 1; }
 .top-nav .nav-modes { grid-column: 1 / -1; grid-row: 2; padding: 0; gap: 6px; }
+.top-nav .nav-orientation { grid-column: 1 / -1; grid-row: 3; display: flex; gap: 6px; }
+.orientation-btn {
+  flex: 1;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--mode-bg);
+  border: 1px solid var(--mode-border);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+}
+.orientation-btn.is-active {
+  background: var(--mode-active-bg);
+  border-color: var(--mode-active-border);
+  color: var(--mode-active-text);
+}
 .top-nav .nav-instrument-btn { flex: 1; min-width: 0; padding: 0 5px; justify-content: center; }
 .top-nav .nav-instrument-label { display: inline; font-size: 12px; }
 .top-nav .nav-mode-btn { flex: 1; min-width: 0; height: 44px; padding: 0 3px; font-size: 13px; white-space: nowrap; }
@@ -734,11 +750,32 @@ body[data-mode='free'] .stage-status-strip { display: none; }
 .top-nav .stage-status-strip {
   position: static;
   grid-column: 1 / -1;
-  grid-row: 3;
+  grid-row: 4;
   justify-self: stretch;
   width: 100%;
   max-width: 100%;
   margin: 0;
+}
+body[data-rotation='clockwise'] .app-shell,
+body[data-rotation='counterclockwise'] .app-shell {
+  position: fixed;
+  width: 100dvh;
+  height: 100dvw;
+  transform-origin: top left;
+}
+body[data-rotation='clockwise'] .app-shell {
+  top: 0;
+  left: 100dvw;
+  transform: rotate(90deg);
+}
+body[data-rotation='counterclockwise'] .app-shell {
+  top: 100dvh;
+  left: 0;
+  transform: rotate(-90deg);
+}
+body[data-rotation='clockwise'] .parent-card,
+body[data-rotation='counterclockwise'] .parent-card {
+  max-height: min(calc(100dvw - 40px), 760px);
 }
 @media (max-width: 360px) {
   .top-nav .nav-instrument-label { font-size: 11px; }
