@@ -781,3 +781,79 @@ body[data-rotation='counterclockwise'] .parent-card {
   .top-nav .nav-instrument-label { font-size: 11px; }
   .top-nav .nav-instrument-icon { width: 21px; height: 21px; }
 }
+
+/* 展开的菜单按使用目的分组，演奏区保持独立。 */
+.top-nav {
+  display: block;
+  width: min(420px, calc(100% - 16px));
+  max-height: calc(100% - 66px - env(safe-area-inset-top));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--nav-bg);
+  box-shadow: 0 18px 48px rgba(5, 3, 28, .55);
+}
+.menu-group + .menu-group { margin-top: 18px; }
+.menu-group-title {
+  margin: 0 0 9px 2px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.top-nav .nav-instruments,
+.top-nav .nav-modes,
+.top-nav .nav-orientation {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+}
+.top-nav .nav-instrument-btn,
+.top-nav .nav-mode-btn,
+.top-nav .orientation-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 58px;
+  padding: 0 5px;
+  border-radius: 15px;
+  font-size: 15px;
+}
+.top-nav .nav-instrument-btn {
+  flex-direction: column;
+  gap: 1px;
+}
+.top-nav .nav-instrument-icon { width: 26px; height: 26px; }
+.top-nav .nav-instrument-label { display: inline; font-size: 13px; }
+.top-nav .stage-status-strip {
+  display: flex;
+  margin: 14px 0 0;
+  padding: 8px;
+  border-radius: 14px;
+}
+body[data-mode='free'] .top-nav .stage-status-strip { display: none; }
+.top-nav .mini-action-btn { height: 44px; padding: 0 12px; }
+.top-nav .example-select { height: 44px; }
+.top-nav .nav-parent-wrap { display: block; margin-top: 18px; }
+.top-nav .parent-lock-btn {
+  width: 100%;
+  height: 58px;
+  display: flex;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 0 12px;
+  border-radius: 15px;
+  text-align: left;
+}
+.parent-lock-icon {
+  width: 34px;
+  height: 34px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.parent-lock-copy { display: flex; flex-direction: column; gap: 2px; }
+.parent-lock-copy strong { font-size: 14px; }
+.parent-lock-copy small { color: var(--text-secondary); font-size: 11px; }

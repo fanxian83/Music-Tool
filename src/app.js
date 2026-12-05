@@ -355,7 +355,7 @@ const navApi = mountNavBar(navRoot, {
 statusStripEl = document.createElement('div');
 statusStripEl.className = 'stage-status-strip';
 statusStripEl.setAttribute('aria-label', '演奏进度与控制');
-navRoot.appendChild(statusStripEl);
+navRoot.insertBefore(statusStripEl, navRoot.querySelector('.nav-parent-wrap'));
 
 syncBodyAttributes();
 applyOrientation();

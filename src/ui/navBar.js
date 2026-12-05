@@ -66,7 +66,9 @@ export function mountNavBar(container, { onSelectInstrument, onSelectMode, onSel
   let activePointerId = null;
 
   container.innerHTML = `
-    <div class="nav-instruments" role="tablist" aria-label="切换乐器">
+    <section class="menu-group">
+      <h2 class="menu-group-title">乐器</h2>
+      <div class="nav-instruments" role="tablist" aria-label="切换乐器">
       ${INSTRUMENTS.map(
         (inst) => `
           <button
@@ -80,9 +82,12 @@ export function mountNavBar(container, { onSelectInstrument, onSelectMode, onSel
           </button>
         `
       ).join('')}
-    </div>
+      </div>
+    </section>
 
-    <div class="nav-modes" role="tablist" aria-label="切换玩法模式">
+    <section class="menu-group">
+      <h2 class="menu-group-title">玩法</h2>
+      <div class="nav-modes" role="tablist" aria-label="切换玩法模式">
       ${MODES.map(
         (mode) => `
           <button
@@ -94,24 +99,25 @@ export function mountNavBar(container, { onSelectInstrument, onSelectMode, onSel
           </button>
         `
       ).join('')}
-    </div>
-
+      </div>
+    </section>
+    <section class="menu-group">
+      <h2 class="menu-group-title">画面方向</h2>
+      <div class="nav-orientation" aria-label="选择画面方向">
+        <button type="button" class="orientation-btn" data-orientation-choice="landscape">横屏</button>
+        <button type="button" class="orientation-btn" data-orientation-choice="portrait">竖屏</button>
+      </div>
+    </section>
     <div class="nav-parent-wrap">
-      <button
-        type="button"
-        class="parent-lock-btn"
-        aria-label="长按 1.5 秒进入家长设置"
-        title="长按 1.5 秒进入家长设置"
-      >
-        <svg class="parent-lock-ring" viewBox="0 0 62 62" aria-hidden="true">
-          <circle cx="31" cy="31" r="28"></circle>
-        </svg>
-        ${renderLockIcon()}
+      <button type="button" class="parent-lock-btn" aria-label="长按 1.5 秒进入家长设置" title="长按 1.5 秒进入家长设置">
+        <span class="parent-lock-icon">
+          <svg class="parent-lock-ring" viewBox="0 0 62 62" aria-hidden="true">
+            <circle cx="31" cy="31" r="28"></circle>
+          </svg>
+          ${renderLockIcon()}
+        </span>
+        <span class="parent-lock-copy"><strong>家长设置</strong><small>长按进入</small></span>
       </button>
-    </div>
-    <div class="nav-orientation" aria-label="选择画面方向">
-      <button type="button" class="orientation-btn" data-orientation-choice="landscape">横屏</button>
-      <button type="button" class="orientation-btn" data-orientation-choice="portrait">竖屏</button>
     </div>
   `;
 
