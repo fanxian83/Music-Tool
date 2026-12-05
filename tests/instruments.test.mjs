@@ -13,6 +13,24 @@ import {
 import { DEFAULT_THEME_ID, THEMES, getThemeMeta } from '../src/config/themes.js';
 import { PreviewPlayer } from '../src/player/previewPlayer.js';
 
+test('示范曲目只使用对应乐器的键，节拍与音符一一对应', () => {
+  const keys = {
+    drum: new Set(DRUM_PARTS.map((part) => part.id)),
+    piano: new Set(PIANO_KEYS.map((key) => key.id)),
+    kalimba: new Set(KALIMBA_TINES.map((tine) => tine.id)),
+  };
+  for (const [instrument, examples] of Object.entries(EXAMPLE_SEQUENCES)) {
+    assert.ok(examples.length >= 5);
+    for (const example of examples) {
+      assert.ok(example.steps.every((step) => keys[instrument].has(step)), example.title);
+      if (example.beats) {
+        assert.equal(example.beats.length, example.steps.length, example.title);
+        assert.ok(example.beats.every((beat) => beat > 0), example.title);
+      }
+    }
+  }
+});
+
 test('三件乐器与模式配置完整且符合文档规格', () => {
   assert.deepEqual(
     INSTRUMENTS.map((i) => i.id),

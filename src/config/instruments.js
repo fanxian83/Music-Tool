@@ -127,17 +127,34 @@ export const PREVIEW_SEQUENCES = {
   },
 };
 
+const SHARED_MELODIES = [
+  { title: '小星星', steps: PREVIEW_SEQUENCES.piano.steps, intervalMs: 500 },
+  { title: '两只老虎', steps: ['C4', 'D4', 'E4', 'C4', 'C4', 'D4', 'E4', 'C4', 'E4', 'F4', 'G4', 'E4', 'F4', 'G4'], intervalMs: 450 },
+  {
+    title: '玛丽有只小羊（节选）',
+    steps: ['E4', 'D4', 'C4', 'D4', 'E4', 'E4', 'E4', 'D4', 'D4', 'D4', 'E4', 'G4', 'G4'],
+    beats: [1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 2], intervalMs: 420,
+  },
+  {
+    title: '欢乐颂（节选）',
+    steps: ['E4', 'E4', 'F4', 'G4', 'G4', 'F4', 'E4', 'D4', 'C4', 'C4', 'D4', 'E4', 'E4', 'D4', 'D4'],
+    beats: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 0.5, 2], intervalMs: 420,
+  },
+  {
+    title: '伦敦桥（节选）',
+    steps: ['G4', 'A4', 'G4', 'F4', 'E4', 'F4', 'G4', 'D4', 'E4', 'F4', 'E4', 'F4', 'G4'],
+    beats: [1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 2], intervalMs: 360,
+  },
+];
+
 export const EXAMPLE_SEQUENCES = {
   drum: [
     { title: '小小鼓手', steps: PREVIEW_SEQUENCES.drum.steps, intervalMs: 500 },
     { title: '踩镲节奏', steps: ['hihat', 'kick', 'hihat', 'snare', 'hihat', 'kick', 'hihat', 'snare'], intervalMs: 400 },
+    { title: '咚哒咚哒', steps: ['kick', 'snare', 'kick', 'snare', 'kick', 'snare', 'kick', 'crash'], intervalMs: 500 },
+    { title: '小火车出发', steps: ['hihat', 'hihat', 'snare', 'hihat', 'hihat', 'hihat', 'snare', 'crash'], intervalMs: 380 },
+    { title: '欢乐敲敲鼓', steps: ['tom1', 'tom2', 'snare', 'snare', 'tom1', 'tom2', 'kick', 'crash'], intervalMs: 450 },
   ],
-  piano: [
-    { title: '小星星', steps: PREVIEW_SEQUENCES.piano.steps, intervalMs: 500 },
-    { title: '两只老虎', steps: ['C4', 'D4', 'E4', 'C4', 'C4', 'D4', 'E4', 'C4', 'E4', 'F4', 'G4', 'E4', 'F4', 'G4'], intervalMs: 450 },
-  ],
-  kalimba: [
-    { title: '小星星', steps: PREVIEW_SEQUENCES.kalimba.steps, intervalMs: 500 },
-    { title: '两只老虎', steps: ['C4', 'D4', 'E4', 'C4', 'C4', 'D4', 'E4', 'C4', 'E4', 'F4', 'G4', 'E4', 'F4', 'G4'], intervalMs: 450 },
-  ],
+  piano: SHARED_MELODIES,
+  kalimba: SHARED_MELODIES,
 };

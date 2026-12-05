@@ -107,9 +107,10 @@ export class PreviewPlayer {
 
     const phraseEnd = (seq.title === '小星星' && (this.stepIndex === 7 || this.stepIndex === 14))
       || (seq.title === '两只老虎' && (this.stepIndex === 11 || this.stepIndex === 14));
+    const beatLength = seq.beats?.[this.stepIndex - 1] ?? (phraseEnd ? 2 : 1);
     this.timerId = setTimeout(() => {
       this.runWatchTick();
-    }, seq.intervalMs * (phraseEnd ? 2 : 1));
+    }, seq.intervalMs * beatLength);
   }
 
   /**
