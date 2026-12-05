@@ -762,3 +762,27 @@ body[data-theme='realistic'] .kalimba-tine-slot.is-pulsing .kalimba-tine-bar {
     display: none;
   }
 }
+
+.kalimba-stage {
+  width: min(100%, 1400px);
+  height: 100%;
+}
+.kalimba-board {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
+.kalimba-tine-slot { padding: 2px 0 0; }
+.kalimba-tine-bar { width: 92%; }
+.piano-cabinet {
+  width: min(100%, 1400px);
+  height: 100%;
+}
+.piano-top-rail { display: none; }
+@media (max-width: 880px) and (orientation: portrait) {
+  .kalimba-stage, .kalimba-board, .piano-cabinet { height: 100%; }
+}
+@media (max-width: 560px) {
+  .kalimba-tines-row { gap: 1px; }
+  .kalimba-tine-jianpu { font-size: 10px; }
+}

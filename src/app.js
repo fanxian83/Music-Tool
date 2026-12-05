@@ -1,4 +1,3 @@
-import { INSTRUMENTS, MODES } from './config/instruments.js';
 import { getThemeMeta } from './config/themes.js';
 import { AudioEngineStub } from './audio/audioEngine.js';
 import { PreviewPlayer } from './player/previewPlayer.js';
@@ -41,14 +40,6 @@ function showToast(message) {
   setTimeout(() => {
     item.remove();
   }, 2250);
-}
-
-function getInstrumentMeta(id) {
-  return INSTRUMENTS.find((item) => item.id === id) || INSTRUMENTS[0];
-}
-
-function getModeMeta(id) {
-  return MODES.find((item) => item.id === id) || MODES[0];
 }
 
 const previewPlayer = new PreviewPlayer({
@@ -106,23 +97,16 @@ function buildStageLayout() {
 
 function renderStatusStrip() {
   if (!statusStripEl) return;
-  const themeMeta = getThemeMeta(state.theme);
-  const instMeta = getInstrumentMeta(state.instrument);
-  const modeMeta = getModeMeta(state.mode);
   const p = state.playerState;
 
-  let noteText = modeMeta.statusLabel;
+  let noteText = '';
   let actionsHtml = '';
 
   if (state.mode === 'free') {
-    noteText = `${instMeta.name} · ${instMeta.subtitle}（点按看亮键/波纹；真实音色第 2 批接入）`;
+    noteText = '';
   } else if (state.mode === 'watch' && p) {
     const progress = `${p.stepIndex}/${p.totalSteps}`;
-    noteText = p.isPlaying
-      ? `${p.title}（${progress}）· 播放示意期间触碰乐器无效`
-      : p.completed
-        ? `${p.title}（${progress}）· 示意完成，可重播或切换模式`
-        : `${p.title}（${progress}）· 第 2 批接入真实音频与内置曲目`;
+    noteText = `${p.title} · ${progress}`;
     actionsHtml = `
       <button type="button" class="mini-action-btn is-primary" data-watch-action="toggle">
         ${p.isPlaying ? '暂停示意' : '播放示意'}
@@ -131,9 +115,7 @@ function renderStatusStrip() {
     `;
   } else if (state.mode === 'learn' && p) {
     const progress = `${p.stepIndex}/${p.totalSteps}`;
-    noteText = p.completed
-      ? `${p.title}（${progress}）· 跟学示意完成！`
-      : `${p.title}（${progress}）· 只按闪亮键才会推进，按错无反馈`;
+    noteText = p.completed ? `完成 · ${progress}` : progress;
     actionsHtml = `
       <button type="button" class="mini-action-btn" data-learn-action="restart">重新跟学</button>
     `;
@@ -141,10 +123,6 @@ function renderStatusStrip() {
 
   statusStripEl.innerHTML = `
     <div class="stage-status-left">
-      <span class="status-badge">
-        <span class="status-dot"></span>
-        第 1 批前端预览 · ${themeMeta.name}
-      </span>
       <span class="status-note">${noteText}</span>
     </div>
     <div class="stage-status-actions">${actionsHtml}</div>

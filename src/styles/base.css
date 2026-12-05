@@ -612,3 +612,54 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+/* 将屏幕优先留给乐器，播放控制仍保持在顶部。 */
+.top-nav {
+  gap: 8px;
+  padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px
+    max(10px, env(safe-area-inset-left));
+}
+.nav-instruments, .nav-modes { gap: 6px; }
+.nav-instrument-btn { height: 44px; padding: 0 9px; gap: 5px; border-radius: 13px; }
+.nav-instrument-icon { width: 25px; height: 25px; }
+.nav-instrument-label { font-size: 13px; }
+.nav-mode-btn { min-width: 76px; height: 44px; padding: 0 12px; font-size: 14px; }
+.parent-lock-btn { width: 44px; height: 44px; }
+.nav-safety-gap { flex-basis: 10px; }
+.stage-root {
+  padding: 0 max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+}
+.stage-status-strip {
+  flex-direction: row;
+  align-items: center;
+  min-height: 36px;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto 5px;
+  padding: 2px 6px 2px 12px;
+  border-radius: 999px;
+}
+body[data-mode='free'] .stage-status-strip { display: none; }
+.status-note { font-size: 12px; }
+.mini-action-btn { height: 32px; }
+.instrument-stage { padding-bottom: 0; }
+
+@media (min-width: 700px) and (orientation: landscape) {
+  .top-nav { grid-template-columns: auto 1fr auto; grid-template-rows: auto; }
+  .nav-instruments { grid-column: 1; grid-row: 1; }
+  .nav-modes { grid-column: 2; grid-row: 1; padding: 0; }
+  .nav-parent-wrap { grid-column: 3; grid-row: 1; }
+}
+@media (max-width: 880px) {
+  .top-nav { gap: 6px; }
+  .nav-instrument-label { display: none; }
+  .nav-instrument-btn { min-width: 44px; justify-content: center; }
+  .nav-mode-btn { flex: 1 1 0; min-width: 0; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .top-nav { gap: 5px; }
+  .nav-instrument-label { display: none; }
+  .nav-instrument-btn { min-width: 44px; justify-content: center; }
+  .nav-mode-btn { min-width: 65px; }
+}

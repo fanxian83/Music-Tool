@@ -56,6 +56,14 @@ export function renderParentModal(root, { isOpen, theme, audioStatus, onSelectTh
         </section>
 
         <section class="parent-section">
+          <h3 class="parent-section-title">玩法帮助</h3>
+          <div class="roadmap-box">
+            <p>自由玩可以随意点按乐器。看演奏会自动展示示范，点播放或暂停控制。跟着学时，按亮起的键才会进入下一步，按错没有反馈。</p>
+            <p>当前是前端预览，播放和跟学展示亮键效果，声音与完整曲目将在后续接入。</p>
+          </div>
+        </section>
+
+        <section class="parent-section">
           <h3 class="parent-section-title">
             尚未接入的功能状态说明
             <span class="roadmap-tag">按交接批次逐步接入</span>
