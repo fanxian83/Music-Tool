@@ -209,7 +209,6 @@ function renderStatusStrip() {
     playbackRequest += 1;
     audioEngine.stopAll();
     previewPlayer.selectExample(Number(button.dataset.exampleIndex));
-    if (state.mode === 'learn') setMenuOpen(false);
   }));
 
   async function startWatch(replay) {
@@ -225,7 +224,6 @@ function renderStatusStrip() {
       if (request !== playbackRequest || state.mode !== 'watch' || state.instrument !== instrument) return;
       if (replay) previewPlayer.replayWatch();
       else previewPlayer.startWatch();
-      setMenuOpen(false);
     } catch {
       if (request === playbackRequest) {
         renderStatusStrip();
@@ -252,7 +250,6 @@ function renderStatusStrip() {
 
   statusStripEl.querySelector('[data-learn-action="restart"]')?.addEventListener('click', () => {
     previewPlayer.restartLearn();
-    setMenuOpen(false);
   });
 }
 
@@ -362,7 +359,6 @@ const navApi = mountNavBar(navRoot, {
     }
   },
   onSelectInstrument(nextInstrument) {
-    setMenuOpen(false);
     if (nextInstrument === state.instrument) return;
     playbackRequest += 1;
     audioEngine.stopAll();
@@ -373,7 +369,6 @@ const navApi = mountNavBar(navRoot, {
     previewPlayer.setContext({ instrument: state.instrument, mode: state.mode });
   },
   onSelectMode(nextMode) {
-    if (nextMode === 'free') setMenuOpen(false);
     if (nextMode === state.mode) return;
     playbackRequest += 1;
     audioEngine.stopAll();

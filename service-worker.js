@@ -1,4 +1,4 @@
-const CACHE = 'music-tool-v10';
+const CACHE = 'music-tool-v11';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './src/app.js', './src/audio/audioEngine.js', './src/config/instruments.js',
