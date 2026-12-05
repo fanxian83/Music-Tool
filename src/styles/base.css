@@ -1,0 +1,614 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app-shell {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--stage-bg);
+  color: var(--text-primary);
+  transition: background 0.35s ease, color 0.3s ease;
+}
+
+/* 独立顶部导航栏：把乐器、模式与家长入口集中于上方安全区 */
+.top-nav {
+  position: relative;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 12px
+    max(18px, env(safe-area-inset-left));
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--nav-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+.nav-instruments {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-instrument-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 58px;
+  height: 52px;
+  padding: 0 13px;
+  border-radius: 16px;
+  background: var(--pill-bg);
+  border: 1.5px solid var(--pill-border);
+  box-shadow: var(--pill-shadow);
+  transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.nav-instrument-btn:active {
+  transform: scale(0.95);
+}
+
+.nav-instrument-btn.is-active {
+  background: var(--pill-active-bg);
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 2px var(--accent-glow), var(--pill-shadow);
+}
+
+.nav-instrument-icon {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.nav-instrument-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.nav-instrument-label {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* 模式按钮居中独立排列 */
+.nav-modes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.nav-mode-btn {
+  min-width: 104px;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: var(--mode-bg);
+  border: 1.5px solid var(--mode-border);
+  color: var(--text-secondary);
+  box-shadow: var(--mode-shadow);
+  transition: transform 0.14s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nav-mode-btn:active {
+  transform: scale(0.96);
+}
+
+.nav-mode-btn.is-active {
+  background: var(--mode-active-bg);
+  border-color: var(--mode-active-border);
+  color: var(--mode-active-text);
+  box-shadow: var(--mode-active-shadow);
+}
+
+/* 右侧家长锁（长按 1.5 秒） */
+.nav-parent-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.parent-lock-btn {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--pill-bg);
+  border: 1.5px solid var(--pill-border);
+  box-shadow: var(--pill-shadow);
+  transition: transform 0.14s ease, border-color 0.2s ease;
+}
+
+.parent-lock-btn.is-holding {
+  transform: scale(0.94);
+  border-color: var(--accent-color);
+}
+
+.parent-lock-ring {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.parent-lock-ring circle {
+  fill: none;
+  stroke: var(--accent-color);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 176;
+  stroke-dashoffset: 176;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.parent-lock-btn.is-holding .parent-lock-ring circle {
+  opacity: 1;
+}
+
+/* 顶部导航与下方演奏区之间保留明显间距，降低误触风险 */
+.nav-safety-gap {
+  flex: 0 0 clamp(16px, 2.5vh, 26px);
+  position: relative;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.nav-safety-gap::after {
+  content: '';
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--safety-line), transparent);
+}
+
+/* 主舞台容器 */
+.stage-root {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  overflow: hidden;
+}
+
+/* 舞台顶部状态与预览控制条（位于安全间距下，不占用底部防误触区） */
+.stage-status-strip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 14px;
+  margin: 0 auto 10px;
+  width: min(1120px, 100%);
+  border-radius: 16px;
+  background: var(--status-bg);
+  border: 1px solid var(--status-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.stage-status-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--badge-bg);
+  border: 1px solid var(--badge-border);
+  color: var(--badge-text);
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-color);
+  box-shadow: 0 0 8px var(--accent-color);
+}
+
+.status-note {
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stage-status-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.mini-action-btn {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  color: var(--text-primary);
+  transition: transform 0.12s ease, background 0.18s ease;
+}
+
+.mini-action-btn:active {
+  transform: scale(0.95);
+}
+
+.mini-action-btn.is-primary {
+  background: var(--mode-active-bg);
+  border-color: var(--mode-active-border);
+  color: var(--mode-active-text);
+}
+
+/* 乐器核心画布区 */
+.instrument-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: clamp(6px, 1.5vh, 14px);
+}
+
+/* 轻提示气泡 */
+.toast-root {
+  position: fixed;
+  top: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast-item {
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  background: rgba(15, 18, 36, 0.88);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(12px);
+  animation: toastInOut 2.2s ease forwards;
+}
+
+@keyframes toastInOut {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  12%,
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+/* 家长弹窗 */
+.parent-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(8, 10, 22, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.parent-card {
+  width: min(760px, 100%);
+  max-height: min(88dvh, 760px);
+  overflow-y: auto;
+  border-radius: 26px;
+  padding: 24px 26px;
+  background: var(--modal-bg);
+  border: 1.5px solid var(--modal-border);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  color: var(--text-primary);
+}
+
+.parent-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--nav-border);
+}
+
+.parent-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.parent-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.parent-close-btn {
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--mode-active-bg);
+  color: var(--mode-active-text);
+  border: 1px solid var(--mode-active-border);
+}
+
+.parent-section {
+  margin-top: 20px;
+}
+
+.parent-section-title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.theme-option-card {
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--pill-bg);
+  border: 2px solid var(--pill-border);
+  transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.theme-option-card.is-selected {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.theme-swatch {
+  height: 46px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.theme-swatch--neon {
+  background: radial-gradient(circle at 30% 40%, #4d3dff, #1a1154 78%);
+  color: #84ffff;
+  border: 1px solid rgba(0, 229, 255, 0.45);
+}
+
+.theme-swatch--realistic {
+  background: radial-gradient(circle at 30% 35%, #5c3a21, #23140c 80%);
+  color: #ffe082;
+  border: 1px solid rgba(255, 183, 77, 0.45);
+}
+
+.theme-option-name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.theme-option-desc {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.roadmap-box {
+  padding: 13px 15px;
+  border-radius: 16px;
+  background: var(--status-bg);
+  border: 1px solid var(--status-border);
+}
+
+.roadmap-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.roadmap-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  border: 1px solid var(--badge-border);
+  white-space: nowrap;
+}
+
+.roadmap-box p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.volume-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.volume-preview-row input[type='range'] {
+  flex: 1;
+  accent-color: var(--accent-color);
+  opacity: 0.6;
+}
+
+/* iPad 竖屏与手机窄屏适配 */
+@media (max-width: 880px) {
+  .top-nav {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 10px;
+    padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+  }
+
+  .nav-instruments {
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
+  }
+
+  .nav-parent-wrap {
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
+  }
+
+  .nav-modes {
+    grid-column: 1 / -1;
+    grid-row: 2 / 3;
+    justify-content: center;
+    padding-top: 2px;
+  }
+
+  .nav-mode-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 44px;
+    padding: 0 10px;
+    font-size: 15px;
+  }
+
+  .nav-safety-gap {
+    flex: 0 0 16px;
+  }
+
+  .stage-status-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .toast-root {
+    top: 132px;
+  }
+}
+
+@media (max-width: 560px) {
+  .nav-instrument-btn {
+    height: 46px;
+    padding: 0 10px;
+    gap: 5px;
+  }
+
+  .nav-instrument-label {
+    font-size: 13px;
+  }
+
+  .parent-lock-btn {
+    width: 46px;
+    height: 46px;
+  }
+
+  .theme-grid,
+  .roadmap-grid {
+    grid-template-columns: 1fr;
+  }
+}

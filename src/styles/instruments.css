@@ -1,0 +1,704 @@
+/* =========================================================
+ * 三件乐器共用交互反馈与教学指引动画
+ * ========================================================= */
+.instrument-canvas-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.instrument-canvas-wrap.is-watch-locked {
+  cursor: default;
+}
+
+/* ---------------- 1. 架子鼓 ---------------- */
+.illustrated-drums {
+  position: relative;
+  width: min(100%, calc((100vh - 160px) * 1.333), 1080px);
+  aspect-ratio: 4 / 3;
+  max-height: 100%;
+  background: url('../assets/drums-neon.png') center / 100% 100% no-repeat;
+  border-radius: 24px;
+  overflow: hidden;
+  touch-action: none;
+}
+
+body[data-theme='realistic'] .illustrated-drums {
+  background-image: url('../assets/drums-real.png');
+}
+
+.illustrated-drum-hit {
+  position: absolute;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+.illustrated-drum-hit[data-part='hihat'] { left: 4%; top: 5%; width: 25%; height: 16%; }
+.illustrated-drum-hit[data-part='crash'] { left: 73%; top: 5%; width: 24%; height: 16%; }
+.illustrated-drum-hit[data-part='tom1'] { left: 29%; top: 17%; width: 20%; height: 12%; }
+.illustrated-drum-hit[data-part='tom2'] { left: 53%; top: 17%; width: 20%; height: 12%; }
+.illustrated-drum-hit[data-part='snare'] { left: 7%; top: 41%; width: 24%; height: 13%; }
+.illustrated-drum-hit[data-part='kick'] { left: 36%; top: 51%; width: 31%; height: 39%; }
+body[data-theme='realistic'] .illustrated-drum-hit[data-part='hihat'] { left: 8%; top: 19%; width: 20%; height: 7%; }
+body[data-theme='realistic'] .illustrated-drum-hit[data-part='crash'] { left: 68%; top: 2%; width: 29%; height: 17%; }
+body[data-theme='realistic'] .illustrated-drum-hit[data-part='tom1'] { left: 33%; top: 17%; width: 17%; height: 8%; }
+body[data-theme='realistic'] .illustrated-drum-hit[data-part='tom2'] { left: 55%; top: 17%; width: 17%; height: 8%; }
+body[data-theme='realistic'] .illustrated-drum-hit[data-part='snare'] { left: 19%; top: 37%; width: 19%; height: 8%; }
+body[data-theme='realistic'] .illustrated-drum-hit[data-part='kick'] { left: 39%; top: 43%; width: 29%; height: 40%; }
+.illustrated-drum-hit.is-pulsing {
+  animation: illustrated-hit .45s ease-out;
+}
+.illustrated-drum-hit.is-guide {
+  box-shadow: inset 0 0 24px #00eaff, 0 0 18px #5cf5ff;
+  animation: guideBeacon 1.15s ease-in-out infinite;
+}
+@keyframes illustrated-hit {
+  0% { background: radial-gradient(circle, #b7ffffb0, #4cf5ff80 35%, transparent 70%); }
+  100% { background: transparent; }
+}
+
+.drum-stage-svg {
+  width: min(100%, 980px);
+  height: min(100%, 620px);
+  overflow: visible;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.38));
+}
+
+.drum-hit-target {
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease;
+}
+
+.drum-hit-target.is-pressed {
+  transform: scale(0.955) translateY(3px);
+}
+
+.drum-hit-target.is-cymbal.is-pressed {
+  transform: scale(0.97) rotate(-2.5deg);
+}
+
+/* 彩光波纹与粒子 */
+.drum-ripple-ring {
+  opacity: 0;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.drum-hit-target.is-pressed .drum-ripple-ring,
+.drum-hit-target.is-pulsing .drum-ripple-ring {
+  animation: drumRipple 0.52s ease-out forwards;
+}
+
+.drum-hit-target.is-pulsing {
+  transform: scale(0.965) translateY(2px);
+}
+
+@keyframes drumRipple {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+
+/* 跟着学模式：一次只闪一个鼓面/镲片 */
+.drum-guide-ring {
+  opacity: 0;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.drum-hit-target.is-guide .drum-guide-ring {
+  opacity: 1;
+  animation: guideBeacon 1.15s ease-in-out infinite;
+}
+
+@keyframes guideBeacon {
+  0%,
+  100% {
+    opacity: 0.95;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.38;
+    transform: scale(1.07);
+  }
+}
+
+.drum-part-label {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+/* ---------------- 2. 钢琴 ---------------- */
+.piano-cabinet {
+  width: min(1060px, 100%);
+  height: min(460px, 100%);
+  padding: 18px 20px 22px;
+  border-radius: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+body[data-theme='neon'] .piano-cabinet {
+  background: linear-gradient(180deg, #3f2fa8 0%, #261a72 100%);
+  border: 2px solid rgba(132, 180, 255, 0.38);
+  box-shadow:
+    0 22px 48px rgba(8, 5, 36, 0.55),
+    0 0 36px rgba(0, 229, 255, 0.18),
+    inset 0 2px 3px rgba(255, 255, 255, 0.25);
+}
+
+body[data-theme='realistic'] .piano-cabinet {
+  background: linear-gradient(180deg, #4b2d1b 0%, #2d190e 100%);
+  border: 2px solid rgba(255, 200, 128, 0.3);
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.62),
+    inset 0 2px 4px rgba(255, 220, 170, 0.2);
+}
+
+.piano-top-rail {
+  flex: 0 0 auto;
+  height: 22px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+body[data-theme='neon'] .piano-top-rail {
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.28), rgba(255, 61, 154, 0.28), rgba(0, 229, 255, 0.28));
+  color: #b2f5ff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+body[data-theme='realistic'] .piano-top-rail {
+  background: linear-gradient(90deg, #6b1d1d 0%, #962828 50%, #6b1d1d 100%);
+  color: #ffd98e;
+  border-bottom: 2px solid #d4a14c;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+.piano-rows {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+}
+
+.piano-octave {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+}
+
+.piano-octave-tag {
+  display: none;
+}
+
+.piano-white-row {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.piano-key-white {
+  position: relative;
+  height: 100%;
+  border-radius: 8px 8px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 14px;
+  gap: 2px;
+  transition: transform 0.08s ease, box-shadow 0.12s ease, background 0.14s ease;
+  touch-action: none;
+}
+
+body[data-theme='neon'] .piano-key-white {
+  background: linear-gradient(180deg, #f9fbff 0%, #e9f0ff 78%, #dce7ff 100%);
+  color: #292266;
+  border: 1px solid rgba(164, 186, 255, 0.65);
+  box-shadow:
+    inset 0 -8px 0 var(--key-neon, #00e5ff),
+    0 8px 0 #707ed6,
+    0 12px 18px rgba(10, 6, 40, 0.35);
+}
+
+body[data-theme='realistic'] .piano-key-white {
+  background: linear-gradient(180deg, #fffdf8 0%, #f5efe3 80%, #eae0cf 100%);
+  color: #4f3828;
+  border: 1px solid #d9cbb6;
+  box-shadow:
+    inset 0 -4px 0 #dfd2bd,
+    0 8px 0 #b8a68e,
+    0 12px 18px rgba(0, 0, 0, 0.38);
+}
+
+.piano-key-white.is-pressed,
+.piano-key-white.is-pulsing {
+  transform: translateY(6px);
+}
+
+body[data-theme='neon'] .piano-key-white.is-pressed,
+body[data-theme='neon'] .piano-key-white.is-pulsing {
+  background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--key-neon, #00e5ff) 32%, #ffffff) 100%);
+  box-shadow:
+    inset 0 -4px 0 var(--key-neon, #00e5ff),
+    0 2px 0 #5b67bd,
+    0 0 24px var(--key-neon, #00e5ff);
+}
+
+body[data-theme='realistic'] .piano-key-white.is-pressed,
+body[data-theme='realistic'] .piano-key-white.is-pulsing {
+  background: linear-gradient(180deg, #fff8e7 0%, #ffe8b8 100%);
+  box-shadow:
+    inset 0 0 14px rgba(255, 190, 85, 0.55),
+    0 2px 0 #9e8d76,
+    0 0 18px rgba(255, 190, 85, 0.52);
+}
+
+/* 黑键层 */
+.piano-black-layer {
+  position: absolute;
+  inset: 0 0 36% 0;
+  pointer-events: none;
+}
+
+.piano-key-black {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 9.2%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  border-radius: 5px 5px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  transition: transform 0.08s ease, box-shadow 0.12s ease;
+  touch-action: none;
+  z-index: 3;
+}
+
+body[data-theme='neon'] .piano-key-black {
+  background: linear-gradient(180deg, #322874 0%, #1c144a 75%, #120c36 100%);
+  color: #b7c8ff;
+  border: 1.5px solid rgba(114, 150, 255, 0.5);
+  box-shadow:
+    0 7px 0 #0b0724,
+    0 10px 16px rgba(6, 4, 24, 0.55);
+}
+
+body[data-theme='realistic'] .piano-key-black {
+  background: linear-gradient(180deg, #383330 0%, #1a1715 76%, #0f0d0c 100%);
+  color: #d7c3a8;
+  border: 1px solid #4d453f;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.14),
+    0 7px 0 #080706,
+    0 10px 16px rgba(0, 0, 0, 0.58);
+}
+
+.piano-key-black.is-pressed,
+.piano-key-black.is-pulsing {
+  transform: translateX(-50%) translateY(5px);
+}
+
+body[data-theme='neon'] .piano-key-black.is-pressed,
+body[data-theme='neon'] .piano-key-black.is-pulsing {
+  background: linear-gradient(180deg, #00e5ff 0%, #2979ff 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 0 #0b0724, 0 0 22px rgba(0, 229, 255, 0.8);
+}
+
+body[data-theme='realistic'] .piano-key-black.is-pressed,
+body[data-theme='realistic'] .piano-key-black.is-pulsing {
+  background: linear-gradient(180deg, #624626 0%, #2a1d11 100%);
+  border-color: #ffbe55;
+  color: #ffe3a8;
+  box-shadow: 0 2px 0 #080706, 0 0 18px rgba(255, 190, 85, 0.72);
+}
+
+.piano-key-solfege {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.piano-key-note {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.68;
+}
+
+/* 教学引导脉冲（钢琴键） */
+.piano-key-white.is-guide::after,
+.piano-key-black.is-guide::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 3.5px solid var(--accent-color);
+  box-shadow: 0 0 22px var(--accent-color), inset 0 0 14px var(--accent-glow);
+  animation: keyGuidePulse 1.05s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.piano-key-white.is-guide::before,
+.piano-key-black.is-guide::before {
+  content: '按这里';
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  background: var(--accent-color);
+  color: #0e1328;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.piano-key-black.is-guide::before {
+  top: 6px;
+  font-size: 9px;
+  padding: 2px 5px;
+}
+
+@keyframes keyGuidePulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(0.98);
+  }
+}
+
+/* 竖屏或窄屏自动分为上下两排，保证键宽 */
+@media (max-width: 880px), (orientation: portrait) and (max-width: 1000px) {
+  .piano-cabinet {
+    height: min(640px, 100%);
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .piano-rows {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* 竖屏上排高音，下排中音 */
+  .piano-octave[data-octave='5'] {
+    order: 1;
+  }
+
+  .piano-octave[data-octave='4'] {
+    order: 2;
+  }
+
+  .piano-octave-tag {
+    display: inline-block;
+    position: absolute;
+    left: 10px;
+    top: -10px;
+    z-index: 5;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--badge-bg);
+    border: 1px solid var(--badge-border);
+    color: var(--badge-text);
+  }
+}
+
+/* ---------------- 3. 拇指琴（17 键） ---------------- */
+.kalimba-stage {
+  width: min(860px, 100%);
+  height: min(560px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kalimba-board {
+  position: relative;
+  width: min(820px, 100%);
+  height: min(520px, 100%);
+  border-radius: 42px 42px 58px 58px;
+  padding: 22px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+body[data-theme='neon'] .kalimba-board {
+  background: linear-gradient(165deg, #4b31b8 0%, #2d1b85 52%, #1e125c 100%);
+  border: 2.5px solid rgba(132, 224, 255, 0.45);
+  box-shadow:
+    0 24px 56px rgba(8, 4, 38, 0.58),
+    0 0 42px rgba(171, 71, 188, 0.32),
+    inset 0 2px 4px rgba(255, 255, 255, 0.3);
+}
+
+body[data-theme='realistic'] .kalimba-board {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 210, 150, 0.04) 0px,
+      rgba(255, 210, 150, 0.04) 6px,
+      rgba(0, 0, 0, 0.07) 6px,
+      rgba(0, 0, 0, 0.07) 14px
+    ),
+    linear-gradient(165deg, #9f5a30 0%, #763c1c 56%, #562910 100%);
+  border: 2.5px solid rgba(255, 206, 145, 0.36);
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.62),
+    inset 0 2px 4px rgba(255, 224, 178, 0.25);
+}
+
+/* 音孔 */
+.kalimba-soundhole {
+  position: absolute;
+  left: 50%;
+  bottom: 13%;
+  width: clamp(118px, 20vw, 168px);
+  height: clamp(118px, 20vw, 168px);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+body[data-theme='neon'] .kalimba-soundhole {
+  background: radial-gradient(circle, #0d0730 56%, #241668 100%);
+  border: 5px solid rgba(0, 229, 255, 0.55);
+  box-shadow: 0 0 28px rgba(0, 229, 255, 0.35), inset 0 8px 20px rgba(0, 0, 0, 0.72);
+}
+
+body[data-theme='realistic'] .kalimba-soundhole {
+  background: radial-gradient(circle, #1c0c05 58%, #3c1c0b 100%);
+  border: 6px solid #c9864d;
+  box-shadow: 0 0 0 3px rgba(255, 226, 178, 0.18), inset 0 10px 24px rgba(0, 0, 0, 0.82);
+}
+
+/* 顶部琴枕与金属压条 */
+.kalimba-bridge {
+  position: relative;
+  z-index: 2;
+  width: 94%;
+  height: 28px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  margin-bottom: -10px;
+}
+
+body[data-theme='neon'] .kalimba-bridge {
+  background: linear-gradient(180deg, #98b4ff 0%, #5b72d4 100%);
+  box-shadow: 0 4px 12px rgba(8, 5, 34, 0.45);
+}
+
+body[data-theme='realistic'] .kalimba-bridge {
+  background: linear-gradient(180deg, #e7edf3 0%, #98a4b0 60%, #74808c 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.48);
+}
+
+.kalimba-screw {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #6f7885);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* 17 键琴片行 */
+.kalimba-tines-row {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 auto;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(17, minmax(0, 1fr));
+  gap: clamp(3px, 0.7vw, 8px);
+  padding-top: 2px;
+}
+
+.kalimba-tine-slot {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+  padding-top: 2px;
+}
+
+.kalimba-tine-bar {
+  width: 88%;
+  height: calc(var(--tine-ratio, 0.8) * 76%);
+  border-radius: 6px 6px 999px 999px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 10px;
+  gap: 2px;
+  transition: transform 0.1s ease, box-shadow 0.14s ease, background 0.14s ease;
+  transform-origin: top center;
+}
+
+body[data-theme='neon'] .kalimba-tine-bar {
+  background: linear-gradient(180deg, #f3f7ff 0%, #d4e0ff 68%, var(--tine-neon, #00e5ff) 100%);
+  color: #19124b;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 6px 14px rgba(6, 4, 30, 0.42),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.15);
+}
+
+body[data-theme='realistic'] .kalimba-tine-bar {
+  background: linear-gradient(90deg, #b8c1ca 0%, #eef3f7 42%, #adb7c2 100%);
+  color: #231810;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.46),
+    inset 0 -4px 6px rgba(60, 70, 80, 0.24);
+}
+
+.kalimba-tine-slot.is-pressed .kalimba-tine-bar,
+.kalimba-tine-slot.is-pulsing .kalimba-tine-bar {
+  transform: translateY(5px) scaleY(1.02);
+  animation: tineVibrate 0.34s ease-out;
+}
+
+body[data-theme='neon'] .kalimba-tine-slot.is-pressed .kalimba-tine-bar,
+body[data-theme='neon'] .kalimba-tine-slot.is-pulsing .kalimba-tine-bar {
+  background: linear-gradient(180deg, #ffffff 0%, var(--tine-neon, #00e5ff) 100%);
+  box-shadow: 0 0 22px var(--tine-neon, #00e5ff), 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+body[data-theme='realistic'] .kalimba-tine-slot.is-pressed .kalimba-tine-bar,
+body[data-theme='realistic'] .kalimba-tine-slot.is-pulsing .kalimba-tine-bar {
+  background: linear-gradient(180deg, #fff6df 0%, #ffd27d 100%);
+  box-shadow: 0 0 18px rgba(255, 190, 85, 0.78), 0 4px 12px rgba(0, 0, 0, 0.42);
+}
+
+@keyframes tineVibrate {
+  0% {
+    transform: translateY(5px) rotate(-1.6deg);
+  }
+  35% {
+    transform: translateY(3px) rotate(1.6deg);
+  }
+  70% {
+    transform: translateY(2px) rotate(-0.8deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+}
+
+.kalimba-tine-jianpu {
+  font-size: clamp(11px, 1.3vw, 15px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.kalimba-tine-note {
+  font-size: clamp(9px, 0.95vw, 11px);
+  font-weight: 700;
+  opacity: 0.72;
+}
+
+/* 琴片下方延伸可触控区域指示小点 */
+.kalimba-touch-cue {
+  margin-top: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  opacity: 0.28;
+  background: var(--accent-color);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.kalimba-tine-slot.is-pressed .kalimba-touch-cue,
+.kalimba-tine-slot.is-pulsing .kalimba-touch-cue {
+  opacity: 1;
+  transform: scale(1.8);
+}
+
+/* 跟着学：只突出下一片琴片 */
+.kalimba-tine-slot.is-guide .kalimba-tine-bar {
+  outline: 3.5px solid var(--accent-color);
+  outline-offset: 2px;
+  box-shadow: 0 0 24px var(--accent-color);
+  animation: keyGuidePulse 1.05s ease-in-out infinite;
+}
+
+.kalimba-tine-slot.is-guide .kalimba-touch-cue {
+  opacity: 1;
+  width: 10px;
+  height: 10px;
+  box-shadow: 0 0 12px var(--accent-color);
+}
+
+@media (max-width: 880px) and (orientation: portrait) {
+  .kalimba-stage {
+    height: min(640px, 100%);
+  }
+
+  .kalimba-board {
+    height: min(580px, 100%);
+    padding: 18px 10px 20px;
+    border-radius: 30px 30px 44px 44px;
+  }
+
+  .kalimba-tine-note {
+    display: none;
+  }
+}

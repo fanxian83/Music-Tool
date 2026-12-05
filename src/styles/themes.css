@@ -1,0 +1,115 @@
+/* =========================================================
+ * 外观一：彩光游乐场（默认） - 蓝紫舞台、鲜亮立体乐器、彩色波纹
+ * ========================================================= */
+body[data-theme='neon'] {
+  --stage-bg:
+    radial-gradient(ellipse 68% 42% at 50% 66%, rgba(0, 229, 255, 0.24), transparent 72%),
+    radial-gradient(ellipse 84% 58% at 50% 58%, rgba(164, 53, 255, 0.34), transparent 76%),
+    radial-gradient(circle at 50% 25%, #3728a6 0%, #1d1464 56%, #120b42 100%);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(226, 232, 255, 0.84);
+  --accent-color: #00e5ff;
+  --accent-glow: rgba(0, 229, 255, 0.45);
+
+  --nav-bg: rgba(24, 16, 84, 0.72);
+  --nav-border: rgba(132, 162, 255, 0.24);
+  --safety-line: rgba(0, 229, 255, 0.24);
+
+  --pill-bg: rgba(88, 66, 186, 0.45);
+  --pill-border: rgba(173, 189, 255, 0.35);
+  --pill-active-bg: rgba(45, 76, 204, 0.72);
+  --pill-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.24), 0 6px 14px rgba(8, 5, 36, 0.32);
+
+  --mode-bg: rgba(91, 67, 198, 0.44);
+  --mode-border: rgba(182, 193, 255, 0.34);
+  --mode-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 6px 16px rgba(10, 6, 40, 0.3);
+  --mode-active-bg: linear-gradient(135deg, #00e5ff 0%, #2979ff 100%);
+  --mode-active-border: #84ffff;
+  --mode-active-text: #ffffff;
+  --mode-active-shadow: 0 0 22px rgba(0, 229, 255, 0.62), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+
+  --status-bg: rgba(24, 17, 79, 0.56);
+  --status-border: rgba(132, 174, 255, 0.24);
+  --badge-bg: rgba(0, 229, 255, 0.16);
+  --badge-border: rgba(0, 229, 255, 0.45);
+  --badge-text: #84ffff;
+
+  --modal-bg: linear-gradient(165deg, #271b75 0%, #150f49 100%);
+  --modal-border: rgba(0, 229, 255, 0.35);
+}
+
+/* =========================================================
+ * 外观二：真实外观（写实） - 暖光工作室、胡桃木纹、黄铜金属
+ * ========================================================= */
+body[data-theme='realistic'] {
+  --stage-bg:
+    radial-gradient(circle at 22% 16%, rgba(255, 196, 102, 0.24), transparent 36%),
+    radial-gradient(circle at 84% 22%, rgba(42, 138, 148, 0.22), transparent 34%),
+    radial-gradient(ellipse 75% 40% at 50% 82%, rgba(168, 114, 62, 0.28), transparent 72%),
+    linear-gradient(180deg, #2a1a11 0%, #1f130c 46%, #2c1e14 100%);
+  --text-primary: #fff8ee;
+  --text-secondary: rgba(245, 224, 196, 0.8);
+  --accent-color: #ffbe55;
+  --accent-glow: rgba(255, 190, 85, 0.45);
+
+  --nav-bg: rgba(31, 20, 14, 0.78);
+  --nav-border: rgba(255, 208, 145, 0.22);
+  --safety-line: rgba(255, 190, 85, 0.24);
+
+  --pill-bg: rgba(74, 52, 36, 0.58);
+  --pill-border: rgba(255, 214, 158, 0.26);
+  --pill-active-bg: rgba(112, 74, 42, 0.82);
+  --pill-shadow: inset 0 1px 1px rgba(255, 232, 198, 0.2), 0 6px 14px rgba(0, 0, 0, 0.36);
+
+  --mode-bg: rgba(68, 48, 34, 0.62);
+  --mode-border: rgba(255, 214, 158, 0.25);
+  --mode-shadow: inset 0 1px 1px rgba(255, 232, 198, 0.16), 0 6px 14px rgba(0, 0, 0, 0.32);
+  --mode-active-bg: linear-gradient(135deg, #ffd166 0%, #f59e0b 100%);
+  --mode-active-border: #ffe8a3;
+  --mode-active-text: #2a180a;
+  --mode-active-shadow: 0 0 22px rgba(255, 190, 85, 0.56), inset 0 2px 3px rgba(255, 255, 255, 0.5);
+
+  --status-bg: rgba(36, 23, 15, 0.68);
+  --status-border: rgba(255, 206, 140, 0.22);
+  --badge-bg: rgba(255, 190, 85, 0.16);
+  --badge-border: rgba(255, 190, 85, 0.44);
+  --badge-text: #ffd98e;
+
+  --modal-bg: linear-gradient(165deg, #332116 0%, #1c110b 100%);
+  --modal-border: rgba(255, 190, 85, 0.36);
+}
+
+/* 写实外观背景纹理（木条吸音墙 + 暖光氛围） */
+body[data-theme='realistic'] .app-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 196, 130, 0.16) 0px,
+    rgba(255, 196, 130, 0.16) 10px,
+    transparent 10px,
+    transparent 26px
+  );
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.15) 68%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.15) 68%, transparent 100%);
+}
+
+/* 彩光游乐场背景光晕圆环 */
+body[data-theme='neon'] .app-shell::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -14%;
+  width: min(115vw, 1180px);
+  height: min(62vh, 520px);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  pointer-events: none;
+  border: 14px solid rgba(0, 229, 255, 0.14);
+  box-shadow:
+    0 0 60px rgba(0, 229, 255, 0.22),
+    inset 0 0 70px rgba(187, 74, 255, 0.24);
+}

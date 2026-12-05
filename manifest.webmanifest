@@ -1,0 +1,10 @@
+{
+  "name": "宝宝三合一乐器",
+  "short_name": "宝宝乐器",
+  "description": "给宝宝在 iPad 上玩的触屏三合一乐器：钢琴、架子鼓、拇指琴",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1a1154",
+  "theme_color": "#1a1154"
+}

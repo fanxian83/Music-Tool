@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  DRUM_PARTS,
+  INSTRUMENTS,
+  KALIMBA_TINES,
+  MODES,
+  PIANO_KEYS,
+  PREVIEW_SEQUENCES,
+} from '../src/config/instruments.js';
+import { DEFAULT_THEME_ID, THEMES, getThemeMeta } from '../src/config/themes.js';
+import { PreviewPlayer } from '../src/player/previewPlayer.js';
+
+test('三件乐器与模式配置完整且符合文档规格', () => {
+  assert.deepEqual(
+    INSTRUMENTS.map((i) => i.id),
+    ['piano', 'drum', 'kalimba']
+  );
+  assert.deepEqual(
+    MODES.map((m) => m.id),
+    ['free', 'watch', 'learn']
+  );
+  assert.equal(DRUM_PARTS.length, 6);
+  assert.equal(PIANO_KEYS.filter((k) => k.type === 'white').length, 14);
+  assert.equal(PIANO_KEYS.filter((k) => k.type === 'black').length, 10);
+  assert.equal(KALIMBA_TINES.length, 17);
+
+  // 拇指琴中间最长、向两侧递减
+  const centerIdx = 8;
+  assert.equal(KALIMBA_TINES[centerIdx].id, 'C4');
+  assert.equal(KALIMBA_TINES[centerIdx].lengthRatio, 1.0);
+  for (let i = 0; i < centerIdx; i++) {
+    assert.ok(KALIMBA_TINES[i].lengthRatio < KALIMBA_TINES[i + 1].lengthRatio);
+  }
+  for (let i = centerIdx; i < KALIMBA_TINES.length - 1; i++) {
+    assert.ok(KALIMBA_TINES[i].lengthRatio > KALIMBA_TINES[i + 1].lengthRatio);
+  }
+});
+
+test('双外观默认彩光游乐场，写实外观可正常切换', () => {
+  assert.equal(DEFAULT_THEME_ID, 'neon');
+  assert.ok(THEMES.neon);
+  assert.ok(THEMES.realistic);
+  assert.equal(getThemeMeta('unknown').id, 'neon');
+  assert.equal(getThemeMeta('realistic').name, '真实外观');
+});
+
+test('跟着学模式仅按对当前闪亮键才推进，按错无反馈且不推进', () => {
+  const highlights = [];
+  const states = [];
+  const player = new PreviewPlayer({
+    onHighlight: (h) => highlights.push(h),
+    onStateChange: (s) => states.push(s),
+  });
+
+  player.setContext({ instrument: 'drum', mode: 'learn' });
+  const firstExpected = PREVIEW_SEQUENCES.drum.steps[0];
+  assert.equal(highlights.at(-1).guideId, firstExpected);
+
+  // 按错键
+  const wrongRes = player.handleLearnInput('crash');
+  assert.equal(wrongRes.accepted, false);
+  assert.equal(states.at(-1).stepIndex, 0);
+
+  // 按对当前键
+  const rightRes = player.handleLearnInput(firstExpected);
+  assert.equal(rightRes.accepted, true);
+  assert.equal(states.at(-1).stepIndex, 1);
+  assert.equal(highlights.at(-1).pulseId, firstExpected);
+  assert.equal(highlights.at(-1).guideId, PREVIEW_SEQUENCES.drum.steps[1]);
+
+  // 切换模式清掉亮键
+  player.setContext({ instrument: 'drum', mode: 'free' });
+  assert.equal(highlights.at(-1).guideId, null);
+  assert.equal(highlights.at(-1).pulseId, null);
+});
