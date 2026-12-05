@@ -11,7 +11,7 @@ test('手动更新核对线上和当前缓存版本，网络失败不会误报�
     fetch: globalThis.fetch,
     MessageChannel: globalThis.MessageChannel,
   };
-  let activeVersion = '12';
+  let activeVersion = '13';
   let installUpdate = false;
   globalThis.window = { isSecureContext: true };
   globalThis.MessageChannel = class {
@@ -19,7 +19,7 @@ test('手动更新核对线上和当前缓存版本，网络失败不会误报�
   };
   const controller = { postMessage(_message, ports) { ports[0].peer.onmessage({ data: { version: activeVersion } }); } };
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { serviceWorker: { controller, getRegistration: async () => ({ active: controller, update: async function () { if (installUpdate) this.installing = { state: 'activated' }; } }) } } });
-  globalThis.fetch = async () => ({ ok: true, text: async () => "const CACHE = 'music-tool-v12';" });
+  globalThis.fetch = async () => ({ ok: true, text: async () => "const CACHE = 'music-tool-v13';" });
   try {
     assert.equal(await checkForUpdates(), 'current');
     activeVersion = '9';

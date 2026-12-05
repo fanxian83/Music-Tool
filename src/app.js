@@ -181,6 +181,7 @@ function renderStatusStrip() {
         ${p.isPlaying ? '暂停' : '播放'}
       </button>
       <button type="button" class="mini-action-btn" data-watch-action="replay">重播</button>
+      <button type="button" class="mini-action-btn ${p.loop ? 'is-primary' : ''}" data-watch-action="loop" aria-pressed="${p.loop}">循环${p.loop ? '开' : '关'}</button>
     `;
   } else if (state.mode === 'learn' && p) {
     const progress = `${p.stepIndex}/${p.totalSteps}`;
@@ -224,6 +225,7 @@ function renderStatusStrip() {
       if (request !== playbackRequest || state.mode !== 'watch' || state.instrument !== instrument) return;
       if (replay) previewPlayer.replayWatch();
       else previewPlayer.startWatch();
+      setMenuOpen(false);
     } catch {
       if (request === playbackRequest) {
         renderStatusStrip();
@@ -248,8 +250,13 @@ function renderStatusStrip() {
     startWatch(true);
   });
 
+  statusStripEl.querySelector('[data-watch-action="loop"]')?.addEventListener('click', () => {
+    previewPlayer.setLoop(!state.playerState.loop);
+  });
+
   statusStripEl.querySelector('[data-learn-action="restart"]')?.addEventListener('click', () => {
     previewPlayer.restartLearn();
+    setMenuOpen(false);
   });
 }
 

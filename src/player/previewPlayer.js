@@ -19,6 +19,7 @@ export class PreviewPlayer {
     this.flashTimerId = null;
     this.completed = false;
     this.exampleIndex = 0;
+    this.loop = false;
   }
 
   getSequence() {
@@ -55,6 +56,11 @@ export class PreviewPlayer {
     this.emitState();
   }
 
+  setLoop(enabled) {
+    this.loop = Boolean(enabled);
+    this.emitState();
+  }
+
   startWatch() {
     if (this.mode !== 'watch') return;
     if (this.isPlaying) return;
@@ -88,11 +94,15 @@ export class PreviewPlayer {
     if (!this.isPlaying || this.mode !== 'watch') return;
     const seq = this.getSequence();
     if (this.stepIndex >= seq.steps.length) {
-      this.isPlaying = false;
-      this.completed = true;
-      this.onHighlight({ guideId: null, pulseId: null });
-      this.emitState();
-      return;
+      if (this.loop && seq.steps.length) {
+        this.stepIndex = 0;
+      } else {
+        this.isPlaying = false;
+        this.completed = true;
+        this.onHighlight({ guideId: null, pulseId: null });
+        this.emitState();
+        return;
+      }
     }
 
     const targetId = seq.steps[this.stepIndex];
@@ -169,6 +179,7 @@ export class PreviewPlayer {
       title: seq.title,
       exampleIndex: this.exampleIndex,
       completed: this.completed,
+      loop: this.loop,
       expectedId: this.mode === 'learn' && !this.completed ? seq.steps[this.stepIndex] : null,
     });
   }

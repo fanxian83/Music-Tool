@@ -120,7 +120,7 @@ export function mountNavBar(container, { onSelectInstrument, onSelectMode, onSel
       </button>
     </div>
     <div class="app-update">
-      <span>版本 v12</span>
+      <span>版本 v13</span>
       <button type="button" class="app-update-btn">检查更新</button>
       <span class="app-update-status" aria-live="polite"></span>
     </div>

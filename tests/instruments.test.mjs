@@ -14,6 +14,25 @@ import {
 import { DEFAULT_THEME_ID, THEMES, getThemeMeta } from '../src/config/themes.js';
 import { PreviewPlayer } from '../src/player/previewPlayer.js';
 
+test('循环播放在曲末回到第一键，关闭后正常结束', () => {
+  const highlights = [];
+  const player = new PreviewPlayer({ onHighlight: (event) => highlights.push(event) });
+  player.setContext({ instrument: 'piano', mode: 'watch' });
+  player.setLoop(true);
+  player.isPlaying = true;
+  player.stepIndex = player.getSequence().steps.length;
+  player.runWatchTick();
+  assert.equal(highlights.at(-1).pulseId, player.getSequence().steps[0]);
+  assert.equal(player.stepIndex, 1);
+  assert.equal(player.isPlaying, true);
+  player.setLoop(false);
+  player.stepIndex = player.getSequence().steps.length;
+  player.runWatchTick();
+  assert.equal(player.isPlaying, false);
+  assert.equal(player.completed, true);
+  player.stopAndClear();
+});
+
 test('拇指琴各调音名按半音移调，跨八度正确', () => {
   assert.equal(transposeKalimbaNote('C4', 'C'), 'C4');
   assert.equal(transposeKalimbaNote('E4', 'D'), 'F#4');
