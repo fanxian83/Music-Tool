@@ -80,7 +80,6 @@ function showHit(id) {
   effect.style.left = `${targetRect.left + targetRect.width / 2 - stageRect.left}px`;
   effect.style.top = `${targetRect.top + targetRect.height / 2 - stageRect.top}px`;
   colorIndex = (colorIndex + 1) % 4;
-  stageRoot.dataset.hitColor = String(colorIndex);
   effect.innerHTML = `
     <span class="hit-effect__flash"></span>
     ${Array.from({ length: 3 }, (_, index) =>

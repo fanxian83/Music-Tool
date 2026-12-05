@@ -18,26 +18,6 @@
   position: relative;
   overflow: hidden;
 }
-.stage-root::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  opacity: .32;
-  mix-blend-mode: screen;
-  background: radial-gradient(ellipse at 20% 20%, var(--stage-glow, #6944ff), transparent 48%),
-    radial-gradient(ellipse at 80% 80%, var(--stage-glow-secondary, #fa36bd), transparent 50%);
-  background-size: 150% 150%;
-  animation: stage-flow 9s ease-in-out infinite alternate;
-  transition: background 450ms ease;
-}
-body[data-theme='realistic'] .stage-root::after { opacity: .12; }
-.stage-root[data-hit-color='0'] { --stage-glow: #733dff; --stage-glow-secondary: #ed38cf; }
-.stage-root[data-hit-color='1'] { --stage-glow: #00caff; --stage-glow-secondary: #7965ff; }
-.stage-root[data-hit-color='2'] { --stage-glow: #ff358d; --stage-glow-secondary: #ff9d45; }
-.stage-root[data-hit-color='3'] { --stage-glow: #ffca44; --stage-glow-secondary: #ef43b5; }
-@keyframes stage-flow { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
 
 .hit-effect {
   position: absolute;
@@ -92,7 +72,6 @@ body[data-theme='realistic'] .stage-root::after { opacity: .12; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hit-effect__spark { display: none; }
-  .stage-root::after { animation: none; }
 }
 
 /* ---------------- 1. 架子鼓 ---------------- */

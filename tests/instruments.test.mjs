@@ -75,3 +75,20 @@ test('跟着学模式仅按对当前闪亮键才推进，按错无反馈且不�
   assert.equal(highlights.at(-1).guideId, null);
   assert.equal(highlights.at(-1).pulseId, null);
 });
+
+test('三种乐器跟学时按对产生演奏反馈，按错不产生反馈', () => {
+  for (const instrument of ['drum', 'piano', 'kalimba']) {
+    const highlights = [];
+    const player = new PreviewPlayer({ onHighlight: (event) => highlights.push(event) });
+    player.setContext({ instrument, mode: 'learn' });
+    const expected = PREVIEW_SEQUENCES[instrument].steps[0];
+
+    const countBeforeWrong = highlights.length;
+    assert.equal(player.handleLearnInput('wrong-note').accepted, false);
+    assert.equal(highlights.length, countBeforeWrong);
+
+    assert.equal(player.handleLearnInput(expected).accepted, true);
+    assert.equal(highlights.at(-1).pulseId, expected);
+    assert.equal(highlights.at(-1).guideId, PREVIEW_SEQUENCES[instrument].steps[1]);
+  }
+});
