@@ -14,6 +14,85 @@
   cursor: default;
 }
 
+.stage-root {
+  position: relative;
+  overflow: hidden;
+}
+
+.hit-effect {
+  position: absolute;
+  z-index: 20;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  animation: effect-lifetime 750ms linear forwards;
+}
+.hit-effect__ring {
+  position: absolute;
+  left: -38px;
+  top: -38px;
+  width: 76px;
+  height: 76px;
+  border: 5px solid #9bffff;
+  border-radius: 50%;
+  box-shadow: 0 0 18px #00eaff, inset 0 0 18px #ff48f4, 0 0 35px #ff45dc;
+  animation: effect-ring 700ms ease-out forwards;
+}
+.hit-effect__spark {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  left: -5px;
+  top: -5px;
+  border-radius: 50%;
+  background: var(--color);
+  box-shadow: 0 0 12px var(--color), 0 0 24px var(--color);
+  animation: effect-spark 650ms ease-out forwards;
+}
+.hit-effect__gesture {
+  position: absolute;
+  left: 8px;
+  top: -65px;
+  font-size: 46px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 6px #17034a88);
+  transform-origin: 15% 100%;
+  animation: effect-tap 450ms ease-out forwards;
+}
+.hit-effect__stick {
+  display: block;
+  width: 12px;
+  height: 110px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #9e5c29, #ffe2a3 45%, #bc7335);
+  transform: rotate(38deg);
+  transform-origin: bottom center;
+}
+.hit-effect__stick::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: -3px;
+  width: 18px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fbe0a3;
+}
+@keyframes effect-lifetime { to { opacity: 0; } }
+@keyframes effect-ring { from { opacity: 1; transform: scale(.3); } to { opacity: 0; transform: scale(2); } }
+@keyframes effect-spark {
+  from { opacity: 1; transform: rotate(var(--angle)) translateX(8px) scale(1); }
+  to { opacity: 0; transform: rotate(var(--angle)) translateX(80px) scale(.2); }
+}
+@keyframes effect-tap {
+  0% { opacity: 0; transform: translate(32px, -38px) rotate(22deg); }
+  35% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(15px, -20px) rotate(10deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hit-effect__spark, .hit-effect__gesture { display: none; }
+}
+
 /* ---------------- 1. 架子鼓 ---------------- */
 .illustrated-drums {
   position: relative;

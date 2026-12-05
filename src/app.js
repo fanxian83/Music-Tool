@@ -54,7 +54,7 @@ const previewPlayer = new PreviewPlayer({
   onHighlight({ guideId, pulseId }) {
     if (!activeStageApi) return;
     if (pulseId) {
-      activeStageApi.pulse(pulseId);
+      showHit(pulseId);
     }
     activeStageApi.setGuide(guideId || null);
   },
@@ -64,6 +64,32 @@ const previewPlayer = new PreviewPlayer({
     renderStatusStrip();
   },
 });
+
+function showHit(id) {
+  activeStageApi?.pulse(id);
+  const attribute = { drum: 'part', piano: 'note', kalimba: 'tine' }[state.instrument];
+  const target = instrumentContainerEl?.querySelector(`[data-${attribute}="${CSS.escape(id)}"]`);
+  if (!target) return;
+
+  const stageRect = stageRoot.getBoundingClientRect();
+  const targetRect = target.getBoundingClientRect();
+  const effect = document.createElement('div');
+  effect.className = `hit-effect hit-effect--${state.instrument}`;
+  effect.setAttribute('aria-hidden', 'true');
+  effect.style.left = `${targetRect.left + targetRect.width / 2 - stageRect.left}px`;
+  effect.style.top = `${targetRect.top + targetRect.height / 2 - stageRect.top}px`;
+  effect.innerHTML = `
+    <span class="hit-effect__ring"></span>
+    ${Array.from({ length: 8 }, (_, index) =>
+      `<span class="hit-effect__spark" style="--angle:${index * 45}deg;--color:hsl(${(index * 47 + Date.now() / 30) % 360} 100% 70%)"></span>`
+    ).join('')}
+    <span class="hit-effect__gesture">${state.instrument === 'drum' ? '<span class="hit-effect__stick"></span>' : '☝️'}</span>
+  `;
+  stageRoot.appendChild(effect);
+  effect.addEventListener('animationend', (event) => {
+    if (event.target === effect) effect.remove();
+  });
+}
 
 function buildStageLayout() {
   stageRoot.innerHTML = `
@@ -153,7 +179,6 @@ function handleInstrumentTrigger(targetId) {
       // 按错不发声、不出特效、不推进
       return;
     }
-    activeStageApi?.pulse(targetId);
     audioEngine.trigger(state.instrument, targetId);
     if (result.completed) {
       showToast('预览演示序列已全部按完！');
@@ -162,7 +187,7 @@ function handleInstrumentTrigger(targetId) {
   }
 
   // 自由玩模式
-  activeStageApi?.pulse(targetId);
+  showHit(targetId);
   audioEngine.trigger(state.instrument, targetId);
 }
 
