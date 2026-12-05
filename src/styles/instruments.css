@@ -786,3 +786,14 @@ body[data-theme='realistic'] .kalimba-tine-slot.is-pulsing .kalimba-tine-bar {
   .kalimba-tines-row { gap: 1px; }
   .kalimba-tine-jianpu { font-size: 10px; }
 }
+@media (max-width: 600px) and (orientation: portrait) {
+  body[data-instrument='kalimba'] .instrument-canvas-wrap {
+    container-type: size;
+  }
+  .kalimba-stage {
+    flex: none;
+    width: 100cqh;
+    height: 100cqw;
+    transform: rotate(90deg);
+  }
+}
