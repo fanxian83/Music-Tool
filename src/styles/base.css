@@ -777,6 +777,22 @@ body[data-rotation='counterclockwise'] .app-shell {
   left: 0;
   transform: rotate(-90deg);
 }
+body[data-rotation='clockwise'] .menu-toggle,
+body[data-rotation='clockwise'] .top-nav {
+  left: max(44px, calc(env(safe-area-inset-top) + 8px));
+}
+body[data-rotation='clockwise'] .top-nav {
+  width: min(420px, calc(100% - 52px));
+}
+@media (display-mode: standalone) {
+  body[data-rotation='none'] .menu-toggle {
+    top: max(40px, calc(env(safe-area-inset-top) + 8px));
+  }
+  body[data-rotation='none'] .top-nav {
+    top: calc(max(40px, env(safe-area-inset-top) + 8px) + 50px);
+    max-height: calc(100% - max(40px, env(safe-area-inset-top) + 8px) - 58px);
+  }
+}
 body[data-rotation='clockwise'] .parent-card,
 body[data-rotation='counterclockwise'] .parent-card {
   max-height: min(calc(100dvw - 40px), 760px);
