@@ -25,17 +25,17 @@ export const MODES = [
   {
     id: 'free',
     name: '自由玩',
-    statusLabel: '预览交互（第 2 批接入真实发声）',
+    statusLabel: '自由演奏',
   },
   {
     id: 'watch',
     name: '看演奏',
-    statusLabel: '亮键示意（第 2 批接入自动演奏时序）',
+    statusLabel: '自动演奏',
   },
   {
     id: 'learn',
     name: '跟着学',
-    statusLabel: '逐键亮灯示意（第 2 批接入发声与完整曲目）',
+    statusLabel: '逐键跟学',
   },
 ];
 
@@ -125,4 +125,19 @@ export const PREVIEW_SEQUENCES = {
     steps: ['C4', 'C4', 'G4', 'G4', 'A4', 'A4', 'G4', 'F4', 'F4', 'E4', 'E4', 'D4', 'D4', 'C4'],
     intervalMs: 540,
   },
+};
+
+export const EXAMPLE_SEQUENCES = {
+  drum: [
+    { title: '小小鼓手', steps: PREVIEW_SEQUENCES.drum.steps, intervalMs: 500 },
+    { title: '踩镲节奏', steps: ['hihat', 'kick', 'hihat', 'snare', 'hihat', 'kick', 'hihat', 'snare'], intervalMs: 400 },
+  ],
+  piano: [
+    { title: '小星星', steps: PREVIEW_SEQUENCES.piano.steps, intervalMs: 500 },
+    { title: '两只老虎', steps: ['C4', 'D4', 'E4', 'C4', 'C4', 'D4', 'E4', 'C4', 'E4', 'F4', 'G4', 'E4', 'F4', 'G4'], intervalMs: 450 },
+  ],
+  kalimba: [
+    { title: '小星星', steps: PREVIEW_SEQUENCES.kalimba.steps, intervalMs: 500 },
+    { title: '两只老虎', steps: ['C4', 'D4', 'E4', 'C4', 'C4', 'D4', 'E4', 'C4', 'E4', 'F4', 'G4', 'E4', 'F4', 'G4'], intervalMs: 450 },
+  ],
 };

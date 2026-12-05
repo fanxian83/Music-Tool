@@ -59,7 +59,7 @@ export function renderParentModal(root, { isOpen, theme, audioStatus, onSelectTh
           <h3 class="parent-section-title">玩法帮助</h3>
           <div class="roadmap-box">
             <p>自由玩可以随意点按乐器。看演奏会自动展示示范，点播放或暂停控制。跟着学时，按亮起的键才会进入下一步，按错没有反馈。</p>
-            <p>当前是前端预览，播放和跟学展示亮键效果，声音与完整曲目将在后续接入。</p>
+            <p>在菜单中选择示范曲目。自动演奏时，可以重新打开菜单暂停或重播。</p>
           </div>
         </section>
 
@@ -71,22 +71,17 @@ export function renderParentModal(root, { isOpen, theme, audioStatus, onSelectTh
           <div class="roadmap-grid">
             <div class="roadmap-box">
               <div class="roadmap-box-head">
-                <span>音量与真实发声</span>
-                <span class="roadmap-tag">第 2 批接入</span>
+                <span>乐器声音</span>
               </div>
               <p>${audioStatus}</p>
-              <div class="volume-preview-row">
-                <input type="range" min="0" max="100" value="80" disabled aria-label="音量滑块预览（暂未接入）" />
-                <span class="roadmap-tag">80% 占位</span>
-              </div>
             </div>
 
             <div class="roadmap-box">
               <div class="roadmap-box-head">
-                <span>自动演奏与内置示范</span>
-                <span class="roadmap-tag">第 2 批接入</span>
+                <span>音量调节</span>
+                <span class="roadmap-tag">第 3 批接入</span>
               </div>
-              <p>当前「看演奏 / 跟着学」仅提供亮键与防误触逻辑示意，真实多音时序与内置曲目在第 2 批接入。</p>
+              <p>当前可使用设备音量按钮调节声音。</p>
             </div>
 
             <div class="roadmap-box">

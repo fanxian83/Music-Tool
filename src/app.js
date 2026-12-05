@@ -1,5 +1,6 @@
 import { getThemeMeta } from './config/themes.js';
-import { AudioEngineStub } from './audio/audioEngine.js';
+import { AudioEngine } from './audio/audioEngine.js';
+import { EXAMPLE_SEQUENCES } from './config/instruments.js';
 import { PreviewPlayer } from './player/previewPlayer.js';
 import { loadThemePreference, saveThemePreference } from './storage/localStore.js';
 import { mountNavBar } from './ui/navBar.js';
@@ -14,7 +15,7 @@ const stageRoot = document.getElementById('stage-root');
 const parentModalRoot = document.getElementById('parent-modal-root');
 const toastRoot = document.getElementById('toast-root');
 
-const audioEngine = new AudioEngineStub();
+const audioEngine = new AudioEngine();
 
 const state = {
   instrument: 'drum',
@@ -29,6 +30,11 @@ let statusStripEl = null;
 let instrumentContainerEl = null;
 let lastToastAt = 0;
 let colorIndex = 0;
+let playbackRequest = 0;
+
+function playSound(id) {
+  audioEngine.trigger(state.instrument, id).catch(() => showToast('音色加载失败，请检查网络后重试'));
+}
 
 function setMenuOpen(open) {
   navRoot.hidden = !open;
@@ -61,6 +67,7 @@ const previewPlayer = new PreviewPlayer({
     if (!activeStageApi) return;
     if (pulseId) {
       showHit(pulseId);
+      if (state.mode === 'watch') playSound(pulseId);
     }
     activeStageApi.setGuide(guideId || null);
   },
@@ -118,10 +125,10 @@ function renderStatusStrip() {
     noteText = '';
   } else if (state.mode === 'watch' && p) {
     const progress = `${p.stepIndex}/${p.totalSteps}`;
-    noteText = `${p.title} · ${progress}`;
+    noteText = progress;
     actionsHtml = `
       <button type="button" class="mini-action-btn is-primary" data-watch-action="toggle">
-        ${p.isPlaying ? '暂停示意' : '播放示意'}
+        ${p.isPlaying ? '暂停' : '播放'}
       </button>
       <button type="button" class="mini-action-btn" data-watch-action="replay">重播</button>
     `;
@@ -135,23 +142,58 @@ function renderStatusStrip() {
 
   statusStripEl.innerHTML = `
     <div class="stage-status-left">
+      ${p && state.mode !== 'free' ? `<select class="example-select" aria-label="选择示范曲目">
+        ${EXAMPLE_SEQUENCES[state.instrument].map((example, index) =>
+          `<option value="${index}" ${index === p.exampleIndex ? 'selected' : ''}>${example.title}</option>`
+        ).join('')}
+      </select>` : ''}
       <span class="status-note">${noteText}</span>
     </div>
     <div class="stage-status-actions">${actionsHtml}</div>
   `;
 
+  statusStripEl.querySelector('.example-select')?.addEventListener('change', (event) => {
+    playbackRequest += 1;
+    audioEngine.stopAll();
+    previewPlayer.selectExample(Number(event.target.value));
+  });
+
+  async function startWatch(replay) {
+    const request = ++playbackRequest;
+    const instrument = state.instrument;
+    const button = statusStripEl.querySelector('[data-watch-action="toggle"]');
+    if (button) {
+      button.disabled = true;
+      button.textContent = '加载中';
+    }
+    try {
+      await audioEngine.prepare(instrument);
+      if (request !== playbackRequest || state.mode !== 'watch' || state.instrument !== instrument) return;
+      if (replay) previewPlayer.replayWatch();
+      else previewPlayer.startWatch();
+      setMenuOpen(false);
+    } catch {
+      if (request === playbackRequest) {
+        renderStatusStrip();
+        showToast('音色加载失败，请检查网络后重试');
+      }
+    }
+  }
+
   statusStripEl.querySelector('[data-watch-action="toggle"]')?.addEventListener('click', () => {
     if (state.playerState?.isPlaying) {
+      playbackRequest += 1;
       previewPlayer.pauseWatch();
+      audioEngine.stopAll();
     } else {
-      previewPlayer.startWatch();
-      setMenuOpen(false);
+      startWatch(false);
     }
   });
 
   statusStripEl.querySelector('[data-watch-action="replay"]')?.addEventListener('click', () => {
-    previewPlayer.replayWatch();
-    setMenuOpen(false);
+    previewPlayer.pauseWatch();
+    audioEngine.stopAll();
+    startWatch(true);
   });
 
   statusStripEl.querySelector('[data-learn-action="restart"]')?.addEventListener('click', () => {
@@ -176,16 +218,16 @@ function handleInstrumentTrigger(targetId) {
       // 按错不发声、不出特效、不推进
       return;
     }
-    audioEngine.trigger(state.instrument, targetId);
+    playSound(targetId);
     if (result.completed) {
-      showToast('预览演示序列已全部按完！');
+      showToast('演奏完成！');
     }
     return;
   }
 
   // 自由玩模式
   showHit(targetId);
-  audioEngine.trigger(state.instrument, targetId);
+  playSound(targetId);
 }
 
 function mountCurrentInstrument() {
@@ -241,6 +283,8 @@ const navApi = mountNavBar(navRoot, {
   onSelectInstrument(nextInstrument) {
     setMenuOpen(false);
     if (nextInstrument === state.instrument) return;
+    playbackRequest += 1;
+    audioEngine.stopAll();
     state.instrument = nextInstrument;
     syncBodyAttributes();
     navApi.update(state);
@@ -250,6 +294,8 @@ const navApi = mountNavBar(navRoot, {
   onSelectMode(nextMode) {
     setMenuOpen(false);
     if (nextMode === state.mode) return;
+    playbackRequest += 1;
+    audioEngine.stopAll();
     state.mode = nextMode;
     syncBodyAttributes();
     navApi.update(state);
@@ -257,8 +303,10 @@ const navApi = mountNavBar(navRoot, {
     previewPlayer.setContext({ instrument: state.instrument, mode: state.mode });
   },
   onOpenParent() {
+    playbackRequest += 1;
     setMenuOpen(false);
     previewPlayer.pauseWatch();
+    audioEngine.stopAll();
     state.parentOpen = true;
     renderModal();
   },

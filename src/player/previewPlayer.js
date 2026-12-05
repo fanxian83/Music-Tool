@@ -1,4 +1,4 @@
-import { PREVIEW_SEQUENCES } from '../config/instruments.js';
+import { EXAMPLE_SEQUENCES } from '../config/instruments.js';
 
 /**
  * 第 1 批预览演奏与教学示意调度器。
@@ -18,14 +18,16 @@ export class PreviewPlayer {
     this.timerId = null;
     this.flashTimerId = null;
     this.completed = false;
+    this.exampleIndex = 0;
   }
 
   getSequence() {
-    return PREVIEW_SEQUENCES[this.instrument] || PREVIEW_SEQUENCES.drum;
+    return EXAMPLE_SEQUENCES[this.instrument][this.exampleIndex];
   }
 
   setContext({ instrument, mode }) {
     this.stopAndClear();
+    if (instrument !== this.instrument) this.exampleIndex = 0;
     this.instrument = instrument;
     this.mode = mode;
     this.completed = false;
@@ -37,6 +39,18 @@ export class PreviewPlayer {
         guideId: seq.steps[0] || null,
         pulseId: null,
       });
+    }
+    this.emitState();
+  }
+
+  selectExample(index) {
+    if (!Number.isInteger(index) || !EXAMPLE_SEQUENCES[this.instrument][index]) return;
+    this.stopAndClear();
+    this.exampleIndex = index;
+    this.stepIndex = 0;
+    this.completed = false;
+    if (this.mode === 'learn') {
+      this.onHighlight({ guideId: this.getSequence().steps[0], pulseId: null });
     }
     this.emitState();
   }
@@ -91,9 +105,11 @@ export class PreviewPlayer {
       this.onHighlight({ guideId: null, pulseId: null });
     }, Math.max(240, seq.intervalMs - 140));
 
+    const phraseEnd = (seq.title === '小星星' && (this.stepIndex === 7 || this.stepIndex === 14))
+      || (seq.title === '两只老虎' && (this.stepIndex === 11 || this.stepIndex === 14));
     this.timerId = setTimeout(() => {
       this.runWatchTick();
-    }, seq.intervalMs);
+    }, seq.intervalMs * (phraseEnd ? 2 : 1));
   }
 
   /**
@@ -150,6 +166,7 @@ export class PreviewPlayer {
       stepIndex: this.stepIndex,
       totalSteps: seq.steps.length,
       title: seq.title,
+      exampleIndex: this.exampleIndex,
       completed: this.completed,
       expectedId: this.mode === 'learn' && !this.completed ? seq.steps[this.stepIndex] : null,
     });

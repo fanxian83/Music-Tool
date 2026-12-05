@@ -8,6 +8,7 @@ import {
   MODES,
   PIANO_KEYS,
   PREVIEW_SEQUENCES,
+  EXAMPLE_SEQUENCES,
 } from '../src/config/instruments.js';
 import { DEFAULT_THEME_ID, THEMES, getThemeMeta } from '../src/config/themes.js';
 import { PreviewPlayer } from '../src/player/previewPlayer.js';
@@ -36,6 +37,17 @@ test('三件乐器与模式配置完整且符合文档规格', () => {
   for (let i = centerIdx; i < KALIMBA_TINES.length - 1; i++) {
     assert.ok(KALIMBA_TINES[i].lengthRatio > KALIMBA_TINES[i + 1].lengthRatio);
   }
+});
+
+test('切换模式保留当前示范，切换乐器回到首个示范', () => {
+  const player = new PreviewPlayer({ onHighlight() {} });
+  player.setContext({ instrument: 'piano', mode: 'watch' });
+  player.selectExample(1);
+  assert.equal(player.getSequence().title, EXAMPLE_SEQUENCES.piano[1].title);
+  player.setContext({ instrument: 'piano', mode: 'learn' });
+  assert.equal(player.getSequence().title, EXAMPLE_SEQUENCES.piano[1].title);
+  player.setContext({ instrument: 'kalimba', mode: 'learn' });
+  assert.equal(player.getSequence().title, EXAMPLE_SEQUENCES.kalimba[0].title);
 });
 
 test('双外观默认彩光游乐场，写实外观可正常切换', () => {

@@ -248,6 +248,18 @@ button {
   min-width: 0;
   flex-wrap: wrap;
 }
+.example-select {
+  min-width: 0;
+  max-width: 115px;
+  height: 32px;
+  padding: 0 5px;
+  border: 1px solid var(--pill-border);
+  border-radius: 10px;
+  background: var(--pill-bg);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+}
 
 .status-badge {
   display: inline-flex;
