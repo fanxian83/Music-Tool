@@ -10,12 +10,16 @@ test('离线安装缓存全部运行资源，且资源确实存在', async () =>
     addEventListener(type, handler) { handlers[type] = handler; },
     skipWaiting() {},
   };
+  class Request {
+    constructor(url, options) { this.url = url; this.cache = options.cache; }
+  }
   const caches = { open: async () => ({ addAll: async (list) => { assets = list; } }) };
-  vm.runInNewContext(await readFile(new URL('../service-worker.js', import.meta.url), 'utf8'), { self, caches });
+  vm.runInNewContext(await readFile(new URL('../service-worker.js', import.meta.url), 'utf8'), { self, caches, Request });
   let installation;
   handlers.install({ waitUntil(promise) { installation = promise; } });
   await installation;
-  assert.ok(assets.includes('./index.html'));
-  assert.ok(assets.includes('./src/assets/sounds/ref-kick.mp3'));
-  await Promise.all(assets.map((asset) => access(new URL(`../${asset === './' ? 'index.html' : asset}`, import.meta.url))));
+  assert.ok(assets.some((asset) => asset.url === './index.html'));
+  assert.ok(assets.some((asset) => asset.url === './src/assets/sounds/ref-kick.mp3'));
+  assert.ok(assets.every((asset) => asset.cache === 'reload'));
+  await Promise.all(assets.map((asset) => access(new URL(`../${asset.url === './' ? 'index.html' : asset.url}`, import.meta.url))));
 });

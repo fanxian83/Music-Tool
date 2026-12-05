@@ -119,6 +119,7 @@ export function mountNavBar(container, { onSelectInstrument, onSelectMode, onSel
         <span class="parent-lock-copy"><strong>家长设置</strong><small>长按进入</small></span>
       </button>
     </div>
+    <div class="app-version">版本 v9</div>
   `;
 
   const instButtons = [...container.querySelectorAll('.nav-instrument-btn')];
