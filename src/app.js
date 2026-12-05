@@ -173,7 +173,7 @@ function renderStatusStrip() {
     const progress = `${p.stepIndex}/${p.totalSteps}`;
     noteText = p.completed ? `完成 · ${progress}` : progress;
     actionsHtml = `
-      <button type="button" class="mini-action-btn" data-learn-action="restart">重新跟学</button>
+      <button type="button" class="mini-action-btn" data-learn-action="restart">开始跟学</button>
     `;
   }
 
@@ -193,6 +193,7 @@ function renderStatusStrip() {
     playbackRequest += 1;
     audioEngine.stopAll();
     previewPlayer.selectExample(Number(event.target.value));
+    if (state.mode === 'learn') setMenuOpen(false);
   });
 
   async function startWatch(replay) {
@@ -339,7 +340,7 @@ const navApi = mountNavBar(navRoot, {
     previewPlayer.setContext({ instrument: state.instrument, mode: state.mode });
   },
   onSelectMode(nextMode) {
-    setMenuOpen(false);
+    if (nextMode === 'free') setMenuOpen(false);
     if (nextMode === state.mode) return;
     playbackRequest += 1;
     audioEngine.stopAll();
@@ -376,7 +377,7 @@ const navApi = mountNavBar(navRoot, {
 statusStripEl = document.createElement('div');
 statusStripEl.className = 'stage-status-strip';
 statusStripEl.setAttribute('aria-label', '演奏进度与控制');
-navRoot.insertBefore(statusStripEl, navRoot.querySelector('.nav-parent-wrap'));
+navRoot.querySelector('.nav-modes').closest('.menu-group').appendChild(statusStripEl);
 
 syncBodyAttributes();
 applyOrientation();
