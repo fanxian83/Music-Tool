@@ -20,6 +20,10 @@ body {
   font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
 }
 
+html { background: #1a1154; }
+body { background: #1a1154; }
+body[data-theme='realistic'] { background: #1f130c; }
+
 button {
   font: inherit;
   color: inherit;
