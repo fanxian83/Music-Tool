@@ -9,9 +9,18 @@ import {
   PIANO_KEYS,
   PREVIEW_SEQUENCES,
   EXAMPLE_SEQUENCES,
+  transposeKalimbaNote,
 } from '../src/config/instruments.js';
 import { DEFAULT_THEME_ID, THEMES, getThemeMeta } from '../src/config/themes.js';
 import { PreviewPlayer } from '../src/player/previewPlayer.js';
+
+test('拇指琴各调音名按半音移调，跨八度正确', () => {
+  assert.equal(transposeKalimbaNote('C4', 'C'), 'C4');
+  assert.equal(transposeKalimbaNote('E4', 'D'), 'F#4');
+  assert.equal(transposeKalimbaNote('B4', 'F'), 'E5');
+  assert.equal(transposeKalimbaNote('E6', 'G'), 'B6');
+  assert.equal(transposeKalimbaNote('C4', 'invalid'), 'C4');
+});
 
 test('示范曲目只使用对应乐器的键，节拍与音符一一对应', () => {
   const keys = {

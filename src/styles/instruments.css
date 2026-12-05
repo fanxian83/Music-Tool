@@ -515,6 +515,32 @@ body[data-theme='realistic'] .piano-key-black.is-pulsing {
   transition: background 0.3s ease, box-shadow 0.3s ease;
 }
 
+.kalimba-tunings {
+  position: absolute;
+  z-index: 8;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  gap: 5px;
+}
+.kalimba-tuning-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--pill-border);
+  border-radius: 13px;
+  background: var(--nav-bg);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+.kalimba-tuning-btn.is-active {
+  background: var(--mode-active-bg);
+  border-color: var(--mode-active-border);
+  color: var(--mode-active-text);
+  box-shadow: var(--mode-active-shadow);
+}
+
 body[data-theme='neon'] .kalimba-board {
   background: linear-gradient(165deg, #4b31b8 0%, #2d1b85 52%, #1e125c 100%);
   border: 2.5px solid rgba(132, 224, 255, 0.45);

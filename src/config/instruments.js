@@ -106,6 +106,16 @@ export const KALIMBA_TINES = [
   { id: 'E6', note: 'E6', jianpu: '3̈', lengthRatio: 0.54, neonColor: '#ff4081' },
 ];
 
+export const KALIMBA_TUNINGS = { C: 0, D: 2, F: 5, G: 7 };
+
+export function transposeKalimbaNote(note, tuning) {
+  const match = /^([A-G])(\d+)$/.exec(note);
+  if (!match || !Object.hasOwn(KALIMBA_TUNINGS, tuning)) return note;
+  const pitchClasses = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const semitone = pitchClasses.indexOf(match[1]) + KALIMBA_TUNINGS[tuning];
+  return `${pitchClasses[semitone % 12]}${Number(match[2]) + Math.floor(semitone / 12)}`;
+}
+
 /**
  * 第 1 批预览使用的示范亮键序列（无音频，仅作模式逻辑与亮键效果示意）
  */

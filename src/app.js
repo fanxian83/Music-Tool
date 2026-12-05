@@ -1,6 +1,6 @@
 import { getThemeMeta } from './config/themes.js';
 import { AudioEngine } from './audio/audioEngine.js';
-import { EXAMPLE_SEQUENCES } from './config/instruments.js';
+import { EXAMPLE_SEQUENCES, KALIMBA_TUNINGS, transposeKalimbaNote } from './config/instruments.js';
 import { PreviewPlayer } from './player/previewPlayer.js';
 import { loadThemePreference, saveThemePreference } from './storage/localStore.js';
 import { mountNavBar } from './ui/navBar.js';
@@ -25,6 +25,7 @@ const state = {
   parentOpen: false,
   playerState: null,
   orientation: loadOrientation(),
+  kalimbaTuning: loadKalimbaTuning(),
 };
 
 let activeStageApi = null;
@@ -33,6 +34,13 @@ let instrumentContainerEl = null;
 let lastToastAt = 0;
 let colorIndex = 0;
 let playbackRequest = 0;
+
+function loadKalimbaTuning() {
+  try {
+    const saved = localStorage.getItem('kids-music-tool:kalimba-tuning');
+    return Object.hasOwn(KALIMBA_TUNINGS, saved) ? saved : 'C';
+  } catch { return 'C'; }
+}
 
 function loadOrientation() {
   try {
@@ -53,7 +61,8 @@ function applyOrientation() {
 window.addEventListener('resize', applyOrientation);
 
 function playSound(id) {
-  audioEngine.trigger(state.instrument, id).catch(() => showToast('音色加载失败，请检查网络后重试'));
+  const note = state.instrument === 'kalimba' ? transposeKalimbaNote(id, state.kalimbaTuning) : id;
+  audioEngine.trigger(state.instrument, note).catch(() => showToast('音色加载失败，请检查网络后重试'));
 }
 
 function setMenuOpen(open) {
@@ -265,6 +274,16 @@ function mountCurrentInstrument() {
   const handlers = {
     onTrigger: handleInstrumentTrigger,
     allowGlissando: () => state.mode === 'free',
+    tuning: state.kalimbaTuning,
+    onSelectTuning(key) {
+      if (!Object.hasOwn(KALIMBA_TUNINGS, key) || key === state.kalimbaTuning) return;
+      playbackRequest += 1;
+      previewPlayer.pauseWatch();
+      audioEngine.stopAll();
+      state.kalimbaTuning = key;
+      try { localStorage.setItem('kids-music-tool:kalimba-tuning', key); } catch {}
+      activeStageApi?.setTuning(key);
+    },
   };
 
   if (state.instrument === 'drum') {
