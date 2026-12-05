@@ -137,24 +137,41 @@ export const PREVIEW_SEQUENCES = {
   },
 };
 
+function melody(title, phrases, intervalMs = 440) {
+  const events = phrases.join(' ').trim().split(/\s+/).map((event) => {
+    const [note, duration] = event.split(':');
+    return { note, duration: duration ? Number(duration) : 1 };
+  });
+  return { title, steps: events.map((event) => event.note), beats: events.map((event) => event.duration), intervalMs };
+}
+
+const starOpening = 'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2';
+const starMiddle = 'G4 G4 F4 F4 E4 E4 D4:2';
 const SHARED_MELODIES = [
-  { title: '小星星', steps: PREVIEW_SEQUENCES.piano.steps, intervalMs: 500 },
-  { title: '两只老虎', steps: ['C4', 'D4', 'E4', 'C4', 'C4', 'D4', 'E4', 'C4', 'E4', 'F4', 'G4', 'E4', 'F4', 'G4'], intervalMs: 450 },
-  {
-    title: '玛丽有只小羊（节选）',
-    steps: ['E4', 'D4', 'C4', 'D4', 'E4', 'E4', 'E4', 'D4', 'D4', 'D4', 'E4', 'G4', 'G4'],
-    beats: [1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 2], intervalMs: 420,
-  },
-  {
-    title: '欢乐颂（节选）',
-    steps: ['E4', 'E4', 'F4', 'G4', 'G4', 'F4', 'E4', 'D4', 'C4', 'C4', 'D4', 'E4', 'E4', 'D4', 'D4'],
-    beats: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 0.5, 2], intervalMs: 420,
-  },
-  {
-    title: '伦敦桥（节选）',
-    steps: ['G4', 'A4', 'G4', 'F4', 'E4', 'F4', 'G4', 'D4', 'E4', 'F4', 'E4', 'F4', 'G4'],
-    beats: [1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 2], intervalMs: 360,
-  },
+  melody('小星星', [starOpening, starMiddle, starMiddle, starOpening], 500),
+  melody('两只老虎', [
+    'F4 G4 A4 F4 F4 G4 A4 F4', 'A4 B4 C5:2 A4 B4 C5:2',
+    'C5:0.5 D5:0.5 C5:0.5 B4:0.5 A4 F4 C5:0.5 D5:0.5 C5:0.5 B4:0.5 A4 F4',
+    'F4 C4 F4:2 F4 C4 F4:2',
+  ], 430),
+  melody('生日快乐歌', [
+    'G4:0.5 G4:0.5 A4 G4 C5 B4:2', 'G4:0.5 G4:0.5 A4 G4 D5 C5:2',
+    'G4:0.5 G4:0.5 G5 E5 C5 B4 A4:2', 'F5:0.5 F5:0.5 E5 C5 D5 C5:2',
+  ], 430),
+  melody('字母歌', [starOpening, starMiddle, starMiddle, starOpening], 440),
+  melody('幸福拍手歌', [
+    'G4:0.5 G4:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 B4:0.5 C5:0.5 D5:2',
+    'G4:0.5 G4:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 C5:0.5 D5:0.5 E5:2',
+    'E5:0.5 E5:0.5 F5:0.5 F5:0.5 F5:0.5 F5:0.5 D5:0.5 D5:0.5',
+    'F5:0.5 F5:0.5 E5:0.5 E5:0.5 E5:0.5 D5:0.5 C5:0.5 C5:0.5',
+    'E5:0.5 E5:0.5 D5:0.5 D5:0.5 D5:0.5 C5:0.5 B4:0.5 B4:0.5 A4:0.5 B4:0.5 C5:2',
+  ], 460),
+  melody('铃儿响叮当', [
+    'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4 D4 E4:4',
+    'F4 F4 F4:1.5 F4:0.5 F4 E4 E4:0.5 E4:0.5 E4 D4 D4 E4 D4:2 G4:2',
+    'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4 D4 E4:4',
+    'F4 F4 F4:1.5 F4:0.5 F4 E4 E4:0.5 E4:0.5 G4 G4 F4 D4 C4:4',
+  ], 400),
 ];
 
 export const EXAMPLE_SEQUENCES = {
@@ -164,7 +181,7 @@ export const EXAMPLE_SEQUENCES = {
     { title: '咚哒咚哒', steps: ['kick', 'snare', 'kick', 'snare', 'kick', 'snare', 'kick', 'crash'], intervalMs: 500 },
     { title: '小火车出发', steps: ['hihat', 'hihat', 'snare', 'hihat', 'hihat', 'hihat', 'snare', 'crash'], intervalMs: 380 },
     { title: '欢乐敲敲鼓', steps: ['tom1', 'tom2', 'snare', 'snare', 'tom1', 'tom2', 'kick', 'crash'], intervalMs: 450 },
-  ],
+  ].map((example) => ({ ...example, steps: Array(4).fill(example.steps).flat() })),
   piano: SHARED_MELODIES,
   kalimba: SHARED_MELODIES,
 };
