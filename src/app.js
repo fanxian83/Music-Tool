@@ -28,6 +28,7 @@ let activeStageApi = null;
 let statusStripEl = null;
 let instrumentContainerEl = null;
 let lastToastAt = 0;
+let colorIndex = 0;
 
 function showToast(message) {
   const now = Date.now();
@@ -78,10 +79,15 @@ function showHit(id) {
   effect.setAttribute('aria-hidden', 'true');
   effect.style.left = `${targetRect.left + targetRect.width / 2 - stageRect.left}px`;
   effect.style.top = `${targetRect.top + targetRect.height / 2 - stageRect.top}px`;
+  colorIndex = (colorIndex + 1) % 4;
+  stageRoot.dataset.hitColor = String(colorIndex);
   effect.innerHTML = `
-    <span class="hit-effect__ring"></span>
-    ${Array.from({ length: 8 }, (_, index) =>
-      `<span class="hit-effect__spark" style="--angle:${index * 45}deg;--color:hsl(${(index * 47 + Date.now() / 30) % 360} 100% 70%)"></span>`
+    <span class="hit-effect__flash"></span>
+    ${Array.from({ length: 3 }, (_, index) =>
+      `<span class="hit-effect__ring" style="--delay:${index * 110}ms;--ring-color:hsl(${(colorIndex * 75 + index * 70) % 360} 100% 78%)"></span>`
+    ).join('')}
+    ${Array.from({ length: 16 }, (_, index) =>
+      `<span class="hit-effect__spark ${index % 4 === 0 ? 'is-star' : index % 4 === 1 ? 'is-diamond' : index % 4 === 2 ? 'is-triangle' : ''}" style="--angle:${index * 22.5}deg;--distance:${65 + (index % 5) * 22}px;--color:hsl(${(index * 47 + colorIndex * 70) % 360} 100% 70%)"></span>`
     ).join('')}
   `;
   stageRoot.appendChild(effect);

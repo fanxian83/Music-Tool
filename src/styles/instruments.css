@@ -18,6 +18,26 @@
   position: relative;
   overflow: hidden;
 }
+.stage-root::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: .32;
+  mix-blend-mode: screen;
+  background: radial-gradient(ellipse at 20% 20%, var(--stage-glow, #6944ff), transparent 48%),
+    radial-gradient(ellipse at 80% 80%, var(--stage-glow-secondary, #fa36bd), transparent 50%);
+  background-size: 150% 150%;
+  animation: stage-flow 9s ease-in-out infinite alternate;
+  transition: background 450ms ease;
+}
+body[data-theme='realistic'] .stage-root::after { opacity: .12; }
+.stage-root[data-hit-color='0'] { --stage-glow: #733dff; --stage-glow-secondary: #ed38cf; }
+.stage-root[data-hit-color='1'] { --stage-glow: #00caff; --stage-glow-secondary: #7965ff; }
+.stage-root[data-hit-color='2'] { --stage-glow: #ff358d; --stage-glow-secondary: #ff9d45; }
+.stage-root[data-hit-color='3'] { --stage-glow: #ffca44; --stage-glow-secondary: #ef43b5; }
+@keyframes stage-flow { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
 
 .hit-effect {
   position: absolute;
@@ -25,7 +45,17 @@
   width: 1px;
   height: 1px;
   pointer-events: none;
-  animation: effect-lifetime 750ms linear forwards;
+  animation: effect-lifetime 1200ms linear forwards;
+}
+.hit-effect__flash {
+  position: absolute;
+  left: -65px;
+  top: -65px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff9 0%, #78f9ff80 25%, #ff42da50 50%, transparent 72%);
+  animation: effect-flash 650ms ease-out forwards;
 }
 .hit-effect__ring {
   position: absolute;
@@ -33,30 +63,36 @@
   top: -38px;
   width: 76px;
   height: 76px;
-  border: 5px solid #9bffff;
+  border: 4px solid var(--ring-color);
   border-radius: 50%;
   box-shadow: 0 0 18px #00eaff, inset 0 0 18px #ff48f4, 0 0 35px #ff45dc;
-  animation: effect-ring 700ms ease-out forwards;
+  opacity: 0;
+  animation: effect-ring 850ms ease-out var(--delay) forwards;
 }
 .hit-effect__spark {
   position: absolute;
-  width: 10px;
-  height: 10px;
+  width: 13px;
+  height: 13px;
   left: -5px;
   top: -5px;
   border-radius: 50%;
   background: var(--color);
   box-shadow: 0 0 12px var(--color), 0 0 24px var(--color);
-  animation: effect-spark 650ms ease-out forwards;
+  animation: effect-spark 800ms ease-out forwards;
 }
+.hit-effect__spark.is-diamond { border-radius: 1px; }
+.hit-effect__spark.is-triangle { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.hit-effect__spark.is-star { border-radius: 0; clip-path: polygon(50% 0, 61% 36%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
 @keyframes effect-lifetime { to { opacity: 0; } }
-@keyframes effect-ring { from { opacity: 1; transform: scale(.3); } to { opacity: 0; transform: scale(2); } }
+@keyframes effect-flash { from { opacity: .95; transform: scale(.35); } to { opacity: 0; transform: scale(2.5); } }
+@keyframes effect-ring { from { opacity: 1; transform: scale(.2); } to { opacity: 0; transform: scale(3.8); } }
 @keyframes effect-spark {
   from { opacity: 1; transform: rotate(var(--angle)) translateX(8px) scale(1); }
-  to { opacity: 0; transform: rotate(var(--angle)) translateX(80px) scale(.2); }
+  to { opacity: 0; transform: rotate(var(--angle)) translateX(var(--distance)) scale(.2); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hit-effect__spark { display: none; }
+  .stage-root::after { animation: none; }
 }
 
 /* ---------------- 1. 架子鼓 ---------------- */
