@@ -9,6 +9,7 @@ import { mountKalimbaStage } from './ui/kalimbaStage.js';
 import { renderParentModal } from './ui/parentModal.js';
 
 const navRoot = document.getElementById('top-nav');
+const menuToggle = document.getElementById('menu-toggle');
 const stageRoot = document.getElementById('stage-root');
 const parentModalRoot = document.getElementById('parent-modal-root');
 const toastRoot = document.getElementById('toast-root');
@@ -28,6 +29,19 @@ let statusStripEl = null;
 let instrumentContainerEl = null;
 let lastToastAt = 0;
 let colorIndex = 0;
+
+function setMenuOpen(open) {
+  navRoot.hidden = !open;
+  menuToggle.setAttribute('aria-expanded', String(open));
+  menuToggle.setAttribute('aria-label', open ? '关闭乐器和玩法菜单' : '打开乐器和玩法菜单');
+}
+
+menuToggle.addEventListener('click', () => setMenuOpen(navRoot.hidden));
+document.addEventListener('pointerdown', (event) => {
+  if (!navRoot.hidden && !navRoot.contains(event.target) && !menuToggle.contains(event.target)) {
+    setMenuOpen(false);
+  }
+});
 
 function showToast(message) {
   const now = Date.now();
@@ -88,10 +102,8 @@ function showHit(id) {
 
 function buildStageLayout() {
   stageRoot.innerHTML = `
-    <div class="stage-status-strip" aria-label="当前预览状态"></div>
     <div class="instrument-stage"></div>
   `;
-  statusStripEl = stageRoot.querySelector('.stage-status-strip');
   instrumentContainerEl = stageRoot.querySelector('.instrument-stage');
 }
 
@@ -133,15 +145,18 @@ function renderStatusStrip() {
       previewPlayer.pauseWatch();
     } else {
       previewPlayer.startWatch();
+      setMenuOpen(false);
     }
   });
 
   statusStripEl.querySelector('[data-watch-action="replay"]')?.addEventListener('click', () => {
     previewPlayer.replayWatch();
+    setMenuOpen(false);
   });
 
   statusStripEl.querySelector('[data-learn-action="restart"]')?.addEventListener('click', () => {
     previewPlayer.restartLearn();
+    setMenuOpen(false);
   });
 }
 
@@ -224,6 +239,7 @@ buildStageLayout();
 
 const navApi = mountNavBar(navRoot, {
   onSelectInstrument(nextInstrument) {
+    setMenuOpen(false);
     if (nextInstrument === state.instrument) return;
     state.instrument = nextInstrument;
     syncBodyAttributes();
@@ -232,6 +248,7 @@ const navApi = mountNavBar(navRoot, {
     previewPlayer.setContext({ instrument: state.instrument, mode: state.mode });
   },
   onSelectMode(nextMode) {
+    setMenuOpen(false);
     if (nextMode === state.mode) return;
     state.mode = nextMode;
     syncBodyAttributes();
@@ -240,14 +257,20 @@ const navApi = mountNavBar(navRoot, {
     previewPlayer.setContext({ instrument: state.instrument, mode: state.mode });
   },
   onOpenParent() {
+    setMenuOpen(false);
     previewPlayer.pauseWatch();
     state.parentOpen = true;
     renderModal();
   },
   onShortPressLock() {
-    showToast('防误触保护：请长按右上角锁图标 1.5 秒进入家长区');
+    showToast('请长按菜单里的锁图标 1.5 秒进入家长区');
   },
 });
+
+statusStripEl = document.createElement('div');
+statusStripEl.className = 'stage-status-strip';
+statusStripEl.setAttribute('aria-label', '演奏进度与控制');
+navRoot.appendChild(statusStripEl);
 
 syncBodyAttributes();
 navApi.update(state);

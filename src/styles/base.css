@@ -677,3 +677,58 @@ body[data-mode='free'] .stage-status-strip { display: none; }
   .nav-mode-btn { height: 44px; padding: 0 1px; font-size: clamp(10px, 2.9vw, 13px); letter-spacing: 0; white-space: nowrap; }
   .nav-parent-wrap { grid-column: 3; grid-row: 1; }
 }
+
+.menu-toggle {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  z-index: 40;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--nav-bg);
+  border: 1px solid var(--pill-border);
+  color: var(--text-primary);
+  font-size: 23px;
+  box-shadow: var(--pill-shadow);
+}
+.top-nav[hidden] { display: none; }
+.top-nav {
+  position: absolute;
+  z-index: 35;
+  top: calc(max(8px, env(safe-area-inset-top)) + 50px);
+  left: max(8px, env(safe-area-inset-left));
+  width: min(390px, calc(100% - 16px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--nav-border);
+  border-radius: 18px;
+}
+.top-nav .nav-instruments { grid-column: 1; grid-row: 1; gap: 4px; }
+.top-nav .nav-parent-wrap { grid-column: 2; grid-row: 1; }
+.top-nav .nav-modes { grid-column: 1 / -1; grid-row: 2; padding: 0; gap: 6px; }
+.top-nav .nav-instrument-btn { flex: 1; min-width: 0; padding: 0 5px; justify-content: center; }
+.top-nav .nav-instrument-label { display: inline; font-size: 12px; }
+.top-nav .nav-mode-btn { flex: 1; min-width: 0; height: 44px; padding: 0 3px; font-size: 13px; white-space: nowrap; }
+.stage-root {
+  padding: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right))
+    max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+}
+.top-nav .stage-status-strip {
+  position: static;
+  grid-column: 1 / -1;
+  grid-row: 3;
+  justify-self: stretch;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+@media (max-width: 360px) {
+  .top-nav .nav-instrument-label { font-size: 11px; }
+  .top-nav .nav-instrument-icon { width: 21px; height: 21px; }
+}

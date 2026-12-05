@@ -17,8 +17,10 @@
   </head>
   <body data-theme="neon" data-instrument="drum" data-mode="free">
     <div id="app" class="app-shell">
-      <header id="top-nav" class="top-nav" aria-label="顶部导航栏"></header>
-      <div class="nav-safety-gap" aria-hidden="true"></div>
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="打开乐器和玩法菜单" aria-expanded="false" aria-controls="top-nav">
+        <span aria-hidden="true">☰</span>
+      </button>
+      <header id="top-nav" class="top-nav" aria-label="乐器和玩法菜单" hidden></header>
       <main id="stage-root" class="stage-root" aria-live="polite"></main>
     </div>
     <div id="parent-modal-root"></div>
