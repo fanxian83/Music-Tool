@@ -16,7 +16,14 @@ export async function prepareOffline(onChange) {
   }
 
   try {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    if (hadController) {
+      navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true });
+    }
     const registration = await navigator.serviceWorker.register('./service-worker.js');
+    if (navigator.onLine) {
+      try { await registration.update(); } catch { /* 已缓存版本仍可离线使用。 */ }
+    }
     const worker = registration.installing || registration.waiting || registration.active;
     if (!worker) throw new Error('Service worker unavailable');
     await new Promise((resolve, reject) => {
