@@ -83,7 +83,6 @@ function showHit(id) {
     ${Array.from({ length: 8 }, (_, index) =>
       `<span class="hit-effect__spark" style="--angle:${index * 45}deg;--color:hsl(${(index * 47 + Date.now() / 30) % 360} 100% 70%)"></span>`
     ).join('')}
-    <span class="hit-effect__gesture">${state.instrument === 'drum' ? '<span class="hit-effect__stick"></span>' : '☝️'}</span>
   `;
   stageRoot.appendChild(effect);
   effect.addEventListener('animationend', (event) => {
