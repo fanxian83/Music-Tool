@@ -8,6 +8,7 @@ import { mountDrumStage } from './ui/drumIllustration.js';
 import { mountPianoStage } from './ui/pianoStage.js';
 import { mountKalimbaStage } from './ui/kalimbaStage.js';
 import { renderParentModal } from './ui/parentModal.js';
+import { getOfflinePreviewStatus, prepareOffline } from './offline/offlineStatus.js';
 
 const navRoot = document.getElementById('top-nav');
 const menuToggle = document.getElementById('menu-toggle');
@@ -363,3 +364,7 @@ applyOrientation();
 navApi.update(state);
 mountCurrentInstrument();
 previewPlayer.setContext({ instrument: state.instrument, mode: state.mode });
+prepareOffline(() => {
+  if (state.parentOpen) renderModal();
+  if (window.isSecureContext) showToast(getOfflinePreviewStatus().label);
+});

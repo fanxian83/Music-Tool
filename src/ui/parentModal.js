@@ -101,10 +101,9 @@ export function renderParentModal(root, { isOpen, theme, audioStatus, onSelectTh
 
             <div class="roadmap-box">
               <div class="roadmap-box-head">
-                <span>离线就绪与 iPad 引导式访问</span>
-                <span class="roadmap-tag">第 4 批接入</span>
+                <span>离线状态</span>
               </div>
-              <p>${offlineStatus.label}。成品交付阶段将在 iPad 真机验证主屏幕启动与双层防误触。</p>
+              <p>${offlineStatus.label}。</p>
             </div>
           </div>
         </section>
