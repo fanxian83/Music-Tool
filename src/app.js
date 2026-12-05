@@ -108,9 +108,10 @@ function showHit(id) {
   const effect = document.createElement('div');
   effect.className = `hit-effect hit-effect--${state.instrument}`;
   effect.setAttribute('aria-hidden', 'true');
-  const centerX = targetRect.left + targetRect.width / 2;
-  const centerY = targetRect.top + targetRect.height / 2;
   const rotation = document.body.dataset.rotation;
+  const whiteKey = state.instrument === 'piano' && target.classList.contains('piano-key-white');
+  const centerX = targetRect.left + targetRect.width * (whiteKey && rotation === 'clockwise' ? 0.2 : whiteKey && rotation === 'counterclockwise' ? 0.8 : 0.5);
+  const centerY = targetRect.top + targetRect.height * (whiteKey && rotation === 'none' ? 0.8 : 0.5);
   const left = rotation === 'clockwise' ? centerY - stageRect.top
     : rotation === 'counterclockwise' ? stageRect.bottom - centerY : centerX - stageRect.left;
   const top = rotation === 'clockwise' ? stageRect.right - centerX

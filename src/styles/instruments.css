@@ -439,6 +439,10 @@ body[data-theme='realistic'] .piano-key-black.is-pulsing {
   pointer-events: none;
 }
 
+.piano-key-white.is-guide::after {
+  inset: 68% 3px 5px;
+}
+
 @keyframes keyGuidePulse {
   0%,
   100% {
