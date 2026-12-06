@@ -910,3 +910,5 @@ body[data-mode='free'] .top-nav .stage-status-strip { display: none; }
 .app-update-btn { min-height: 44px; padding: 0 12px; border: 1px solid var(--pill-border); border-radius: 12px; background: var(--pill-bg); color: var(--text-primary); font-size: 14px; font-weight: 700; }
 .app-update-btn:disabled { opacity: .6; }
 .app-update-status { flex-basis: 100%; }
+.top-nav .nav-tunings { display: flex; gap: 8px; }
+.top-nav .nav-tunings .orientation-btn { height: 44px; }

@@ -1,4 +1,4 @@
-import { INSTRUMENTS, MODES } from '../config/instruments.js';
+import { INSTRUMENTS, MODES, KALIMBA_TUNINGS } from '../config/instruments.js';
 
 const LONG_PRESS_MS = 1500;
 const RING_CIRCUMFERENCE = 176;
@@ -59,7 +59,7 @@ function renderLockIcon() {
  * - 中间：三种模式切换（自由玩 / 看演奏 / 跟着学）
  * - 右侧：家长锁（长按 1.5 秒开启，防止宝宝误触）
  */
-export function mountNavBar(container, { onSelectInstrument, onSelectMode, onSelectOrientation, onOpenParent, onShortPressLock, onCheckUpdate }) {
+export function mountNavBar(container, { onSelectInstrument, onSelectMode, onSelectTuning, onSelectOrientation, onOpenParent, onShortPressLock, onCheckUpdate }) {
   let holdFrame = null;
   let holdStart = 0;
   let holdTriggered = false;
@@ -85,6 +85,12 @@ export function mountNavBar(container, { onSelectInstrument, onSelectMode, onSel
       </div>
     </section>
 
+    <section class="menu-group nav-tuning-group" hidden>
+      <h2 class="menu-group-title">拇指琴调性</h2>
+      <div class="nav-tunings" role="group" aria-label="拇指琴调性">
+        ${Object.keys(KALIMBA_TUNINGS).map((key) => `<button type="button" class="orientation-btn" data-tuning="${key}" aria-pressed="false">${key}调</button>`).join('')}
+      </div>
+    </section>
     <section class="menu-group">
       <h2 class="menu-group-title">玩法</h2>
       <div class="nav-modes" role="tablist" aria-label="切换玩法模式">
@@ -120,7 +126,7 @@ export function mountNavBar(container, { onSelectInstrument, onSelectMode, onSel
       </button>
     </div>
     <div class="app-update">
-      <span>版本 v13</span>
+      <span>版本 v14</span>
       <button type="button" class="app-update-btn">检查更新</button>
       <span class="app-update-status" aria-live="polite"></span>
     </div>
@@ -129,6 +135,9 @@ export function mountNavBar(container, { onSelectInstrument, onSelectMode, onSel
   const instButtons = [...container.querySelectorAll('.nav-instrument-btn')];
   const modeButtons = [...container.querySelectorAll('.nav-mode-btn')];
   const orientationButtons = [...container.querySelectorAll('.orientation-btn')];
+  const tuningGroup = container.querySelector('.nav-tuning-group');
+  const tuningButtons = [...container.querySelectorAll('[data-tuning]')];
+  tuningButtons.forEach((btn) => btn.addEventListener('click', () => onSelectTuning(btn.dataset.tuning)));
   const lockBtn = container.querySelector('.parent-lock-btn');
   const ringCircle = lockBtn.querySelector('circle');
   const updateButton = container.querySelector('.app-update-btn');
@@ -208,7 +217,13 @@ export function mountNavBar(container, { onSelectInstrument, onSelectMode, onSel
   });
 
   return {
-    update({ instrument, mode, orientation }) {
+    update({ instrument, mode, orientation, kalimbaTuning }) {
+      tuningGroup.hidden = instrument !== 'kalimba';
+      tuningButtons.forEach((btn) => {
+        const active = btn.dataset.tuning === kalimbaTuning;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
       instButtons.forEach((btn) => {
         const active = btn.dataset.instrument === instrument;
         btn.classList.toggle('is-active', active);
@@ -220,6 +235,7 @@ export function mountNavBar(container, { onSelectInstrument, onSelectMode, onSel
         btn.setAttribute('aria-selected', String(active));
       });
       orientationButtons.forEach((btn) => {
+        if (!btn.dataset.orientationChoice) return;
         const active = btn.dataset.orientationChoice === orientation;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', String(active));

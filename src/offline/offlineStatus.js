@@ -1,5 +1,5 @@
 let status = { ready: false, label: '正在准备离线资源' };
-const CURRENT_VERSION = '13';
+const CURRENT_VERSION = '14';
 
 function waitForActivation(worker) {
   return new Promise((resolve, reject) => {

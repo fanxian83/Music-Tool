@@ -101,8 +101,13 @@ const previewPlayer = new PreviewPlayer({
     activeStageApi.setGuide(guideId || null);
   },
   onStateChange(playerState) {
+    const previous = state.playerState;
     state.playerState = playerState;
     activeStageApi?.setWatchLocked(state.mode === 'watch' && playerState.isPlaying);
+    if (playerState.mode === 'watch' && previous?.mode === 'watch'
+      && previous.instrument === playerState.instrument && previous.exampleIndex === playerState.exampleIndex
+      && previous.isPlaying === playerState.isPlaying && previous.loop === playerState.loop
+      && previous.completed === playerState.completed) return;
     renderStatusStrip();
   },
 });
@@ -174,8 +179,6 @@ function renderStatusStrip() {
   if (state.mode === 'free') {
     noteText = '';
   } else if (state.mode === 'watch' && p) {
-    const progress = `${p.stepIndex}/${p.totalSteps}`;
-    noteText = progress;
     actionsHtml = `
       <button type="button" class="mini-action-btn is-primary" data-watch-action="toggle">
         ${p.isPlaying ? '暂停' : '播放'}
@@ -296,15 +299,6 @@ function mountCurrentInstrument() {
     onTrigger: handleInstrumentTrigger,
     allowGlissando: () => state.mode === 'free',
     tuning: state.kalimbaTuning,
-    onSelectTuning(key) {
-      if (!Object.hasOwn(KALIMBA_TUNINGS, key) || key === state.kalimbaTuning) return;
-      playbackRequest += 1;
-      previewPlayer.pauseWatch();
-      audioEngine.stopAll();
-      state.kalimbaTuning = key;
-      try { localStorage.setItem('kids-music-tool:kalimba-tuning', key); } catch {}
-      activeStageApi?.setTuning(key);
-    },
   };
 
   if (state.instrument === 'drum') {
@@ -384,6 +378,16 @@ const navApi = mountNavBar(navRoot, {
     navApi.update(state);
     activeStageApi?.clearAll?.();
     previewPlayer.setContext({ instrument: state.instrument, mode: state.mode });
+  },
+  onSelectTuning(key) {
+    if (!Object.hasOwn(KALIMBA_TUNINGS, key) || key === state.kalimbaTuning) return;
+    playbackRequest += 1;
+    previewPlayer.pauseWatch();
+    audioEngine.stopAll();
+    state.kalimbaTuning = key;
+    try { localStorage.setItem('kids-music-tool:kalimba-tuning', key); } catch {}
+    activeStageApi?.setTuning(key);
+    navApi.update(state);
   },
   onSelectOrientation(nextOrientation) {
     state.orientation = nextOrientation;

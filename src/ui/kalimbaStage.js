@@ -1,10 +1,10 @@
-import { KALIMBA_TINES, KALIMBA_TUNINGS, transposeKalimbaNote } from '../config/instruments.js';
+import { KALIMBA_TINES, transposeKalimbaNote } from '../config/instruments.js';
 
 /**
  * 拇指琴交互舞台（标准 17 键：中间最长、两侧逐渐缩短）
  * 支持横竖屏自适应琴面、多指拨弦与滑奏。
  */
-export function mountKalimbaStage(container, { onTrigger, allowGlissando, tuning, onSelectTuning }) {
+export function mountKalimbaStage(container, { onTrigger, allowGlissando, tuning }) {
   const tineMap = new Map();
   const activePointers = new Map();
   const pulseTimers = new Map();
@@ -39,9 +39,6 @@ export function mountKalimbaStage(container, { onTrigger, allowGlissando, tuning
               `
             ).join('')}
           </div>
-          <div class="kalimba-tunings" role="group" aria-label="拇指琴调性">
-            ${Object.keys(KALIMBA_TUNINGS).map((key) => `<button type="button" class="kalimba-tuning-btn" data-tuning="${key}" aria-pressed="false">${key}调</button>`).join('')}
-          </div>
         </div>
       </div>
     </div>
@@ -60,16 +57,8 @@ export function mountKalimbaStage(container, { onTrigger, allowGlissando, tuning
       el.querySelector('.kalimba-tine-note').textContent = note;
       el.setAttribute('aria-label', `拇指琴 ${note}`);
     });
-    board.querySelectorAll('[data-tuning]').forEach((button) => {
-      const selected = button.dataset.tuning === key;
-      button.classList.toggle('is-active', selected);
-      button.setAttribute('aria-pressed', String(selected));
-    });
   }
   setTuning(tuning);
-  board.querySelectorAll('[data-tuning]').forEach((button) => {
-    button.addEventListener('click', () => onSelectTuning(button.dataset.tuning));
-  });
 
   function resolveTineAtPoint(clientX, clientY) {
     const target = document.elementFromPoint(clientX, clientY);
